@@ -1,0 +1,4163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Payments 360 | Your money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111b15;
+      --muted: #647a70;
+      --green: #1e6b3c;
+      --lime: #87e558;
+      --pale: #e4f0e8;
+      --canvas: #f5f7f5;
+      --line: #e4e9e5;
+      --white: #fff;
+      font-family: "Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .preview-controls {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #edf1ed;
+      color: #4c5d55;
+      font-size: 0.75rem;
+    }
+
+    .preview-experience,
+    .preview-mode,
+    .demo-size-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-mode-label,
+    .demo-size-controls span {
+      margin-right: 4px;
+      font-weight: 400;
+    }
+
+    .preview-controls button,
+    .preview-controls select {
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid #cfd9d1;
+      border-radius: 4px;
+      background: var(--white);
+      color: #4c5d55;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preview-controls select {
+      max-width: 100%;
+    }
+
+    .demo-size-controls[hidden] {
+      display: none;
+    }
+
+    .preview-controls button[aria-pressed="true"] {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--pale);
+    }
+
+    .experience-segments {
+      display: inline-flex;
+    }
+
+    .experience-segments button:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .experience-segments button:last-child {
+      margin-left: -1px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .scenario-controls {
+      position: relative;
+    }
+
+    .scenario-popover {
+      position: absolute;
+      z-index: 1;
+      top: 100%;
+      right: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      width: max-content;
+      max-width: min(300px, calc(100vw - 32px));
+      padding: 10px;
+      border: 1px solid #cfd9d1;
+      border-radius: 6px;
+      background: var(--white);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .18s ease, visibility 0s linear .18s;
+    }
+
+    .scenario-popover.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .18s ease;
+    }
+
+    .scenario-popover select {
+      min-width: 0;
+    }
+
+    .presentation-stage {
+      background: var(--white);
+    }
+
+    strong,
+    b {
+      font-weight: 600;
+    }
+
+    button,
+    a,
+    input {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app {
+      width: 100%;
+      margin: 0 auto;
+      background: var(--white);
+    }
+
+    .preview-controls button:focus-visible,
+    .preview-controls select:focus-visible,
+    .tab:focus-visible,
+    .payee:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 3px;
+    }
+
+    main {
+      padding: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .page-heading {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+    }
+
+    .subheading {
+      margin: 6px 0 14px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .page {
+      padding: 20px 16px 30px;
+    }
+
+    #home-page {
+      background: var(--lime);
+    }
+
+    #payments-page {
+      background: var(--white);
+    }
+
+    .balance-card {
+      position: relative;
+      overflow: hidden;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--white);
+    }
+
+    .balance-label,
+    .balance-date {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .balance-label {
+      font-weight: 600;
+    }
+
+    .balance-date {
+      margin-top: 3px;
+      color: #355b42;
+      font-size: 0.8125rem;
+    }
+
+    .balance-amount {
+      margin: 17px 0 5px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -.06em;
+      line-height: 1;
+    }
+
+    .balance-change {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .balance-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--white);
+      color: #153b2a;
+      font-size: 0.8125rem;
+      font-weight: 400;
+    }
+
+    .section {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid rgb(30 107 60 / 10%);
+      border-radius: 12px;
+      background: var(--white);
+    }
+
+    #payments-page > .section {
+      margin-top: 24px;
+      padding: 16px;
+    }
+
+    #payments-page > .action-section,
+    #payments-page > section[aria-labelledby="pay-again-title"] {
+      padding: 0;
+      border: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      line-height: 1.4;
+    }
+
+    #payments-page .section-heading h2 {
+      font-weight: 400;
+    }
+
+    .text-link {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .payment-card .section-heading h2 {
+      width: 100%;
+    }
+
+    .spend-card,
+    .insight,
+    .payment-card,
+    .list-card,
+    .opportunity {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--white);
+    }
+
+    .spend-card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .spend-topline,
+    .spend-row,
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .spend-topline {
+      margin-bottom: 13px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .spend-topline strong {
+      color: var(--ink);
+      font-size: 0.875rem;
+    }
+
+    .bar {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #e8eee9;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      float: left;
+    }
+
+    .bar .bills {
+      width: 66.4%;
+      background: #1e6b3c;
+    }
+
+    .bar .subscriptions {
+      width: 6%;
+      background: #87e558;
+    }
+
+    .bar .transfers {
+      width: 25.7%;
+      background: #a9b9ae;
+    }
+
+    .bar .other {
+      width: 1.9%;
+      background: #dce5de;
+    }
+
+    .spend-row {
+      margin-top: 12px;
+      color: #3c5044;
+      font-size: 0.875rem;
+    }
+
+    .spend-row strong {
+      color: var(--ink);
+      font-size: 0.875rem;
+    }
+
+    .insight {
+      padding: 14px 15px;
+      border-color: #d7e9dc;
+      background: var(--pale);
+    }
+
+    .insight-dismiss {
+      float: right;
+      display: grid;
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px 0 4px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #30463b;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .insight-dismiss:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: -3px;
+    }
+
+    .insight-tag {
+      margin: 0 0 6px;
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .insight p:last-child {
+      margin: 0;
+      color: #30463b;
+      font-size: 0.875rem;
+    }
+
+    .insight-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .insight-title svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: var(--green);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .insight-subheading {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .insight .insight-description {
+      margin: 0;
+      color: #30463b;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .insight-link {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      margin-top: 4px;
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .subscription-insight .insight-tag {
+      font-weight: 400;
+    }
+
+    .subscription-headline {
+      margin: 12px 0 2px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .subscription-headline strong {
+      font-size: 1.75rem;
+      font-weight: 600;
+    }
+
+    .subscription-qualification {
+      margin: 0 0 10px;
+      color: #53685b;
+      font-size: 0.8125rem;
+    }
+
+    .subscription-details summary {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 4px;
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .subscription-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .subscription-details p {
+      margin: 0;
+      color: #30463b;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .opportunity-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .opportunity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+    }
+
+    .opportunity strong,
+    .opportunity span {
+      display: block;
+    }
+
+    .opportunity strong {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .opportunity span {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .opportunity b {
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .payment-tabs {
+      display: flex;
+      gap: 9px;
+      flex-wrap: nowrap;
+      min-width: 0;
+      max-width: 100%;
+      margin: 16px 0 14px;
+      padding: 0 0 3px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .payment-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .payment-tabs[data-overflow="right"] {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+    }
+
+    .payment-tabs[data-overflow="left"] {
+      -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 14px), transparent);
+      mask-image: linear-gradient(to left, #000 calc(100% - 14px), transparent);
+    }
+
+    .payment-tabs[data-overflow="both"] {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      min-width: 80px;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #4c5d55;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      white-space: nowrap;
+      scroll-snap-align: start;
+      cursor: pointer;
+    }
+
+    .tab:focus-visible {
+      outline-offset: -3px;
+    }
+
+    .tab[aria-pressed="true"] {
+      background: var(--pale);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .payment-entry {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      min-height: 44px;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .payment-entry:focus-within {
+      border-color: #9ab6a2;
+      box-shadow: 0 0 0 2px rgb(30 107 60 / 8%);
+    }
+
+    .entry-input {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-size: 0.875rem;
+    }
+
+    .ai-input::placeholder {
+      color: #8a9a91;
+    }
+
+    .entry-input::placeholder {
+      color: #53685b;
+      opacity: 1;
+      transition: opacity .2s ease;
+    }
+
+    .entry-input.placeholder-fading::placeholder {
+      opacity: 0;
+    }
+
+    .entry-input:focus::placeholder {
+      opacity: 1;
+      transition: none;
+    }
+
+    .entry-input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .entry-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    .entry-icon:hover {
+      background: var(--pale);
+    }
+
+    .entry-icon:disabled {
+      color: #a4b0a8;
+      cursor: not-allowed;
+    }
+
+    .entry-icon[aria-disabled="true"] {
+      color: #a4b0a8;
+      cursor: not-allowed;
+    }
+
+    .entry-icon:disabled:hover,
+    .entry-icon[aria-disabled="true"]:hover {
+      background: transparent;
+    }
+
+    .entry-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .entry-feedback,
+    .search-results,
+    .entry-panel {
+      margin-top: 10px;
+    }
+
+    .entry-feedback {
+      min-height: 0;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .entry-feedback:empty {
+      display: none;
+    }
+
+    .search-results {
+      display: grid;
+      gap: 7px;
+    }
+
+    .recipient-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--white);
+      font-size: 0.875rem;
+    }
+
+    .recipient-result strong {
+      font-weight: 600;
+    }
+
+    .recipient-result span {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .entry-panel {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fbf9;
+    }
+
+    .entry-panel h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .entry-panel p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .ai-form label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ai-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      font-size: 0.875rem;
+    }
+
+    .entry-action {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid #cfd9d1;
+      border-radius: 5px;
+      background: var(--white);
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .entry-action:hover {
+      background: var(--pale);
+    }
+
+    .sample-bill {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px dashed #b7c8bb;
+      border-radius: 6px;
+      background: var(--white);
+    }
+
+    .sample-bill strong,
+    .sample-bill span {
+      display: block;
+    }
+
+    .sample-bill span {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .payment-card .balance-amount {
+      margin: 9px 0 5px;
+      font-size: 1.25rem;
+    }
+
+    #glance-title {
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.4;
+    }
+
+    .glance-toggle {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .glance-toggle:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    .glance-toggle-copy {
+      min-width: 0;
+    }
+    .glance-toggle-copy > span, .glance-toggle-copy > strong { display: block; }
+    .glance-toggle-title { color: var(--green); font-size: .875rem; font-weight: 600; }
+    .glance-toggle-metric { margin-top: 4px; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+    .glance-toggle-note { margin-top: 5px; font-size: .75rem; color: #4c5d55; }
+    .glance-summary-chart { display: grid; gap: 5px; margin-top: 9px; }
+    .glance-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(50px, 1fr) auto; align-items: center; gap: 8px; font-size: .75rem; }
+    .glance-summary-track { display: block; height: 7px; overflow: hidden; border-radius: 8px; background: #d7e3d8; }
+    .glance-summary-fill { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+    .glance-summary-row:nth-child(even) .glance-summary-fill { background: #647a70; }
+    .glance-chevron {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      margin: 0 3px 4px 0;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform .18s ease;
+    }
+    .glance-toggle[aria-expanded="true"] .glance-chevron { transform: rotate(225deg); margin: 4px 3px 0 0; }
+
+    .glance-summary {
+      margin: 0 0 12px;
+    }
+
+    .glance-summary-label {
+      margin: 0 0 5px;
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .glance-summary-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .glance-summary-line strong {
+      color: var(--ink);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .glance-summary-comparison {
+      color: var(--green);
+      font-size: 1rem;
+      font-weight: 400;
+    }
+
+    .glance-summary-comparison .comparison-value {
+      font-weight: 600;
+    }
+
+    .savings-prompt {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--pale);
+    }
+
+    .savings-prompt > p {
+      margin: 0;
+      color: #30463b;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .mini-mix {
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--white);
+      color: #30463b;
+      font-size: 0.8125rem;
+    }
+
+    .mini-mix h3 {
+      margin: 0 0 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .mini-mix .bar {
+      display: flex;
+      height: 24px;
+      margin-bottom: 16px;
+    }
+
+    .mini-mix .bar span {
+      float: none;
+    }
+
+    .mini-mix .bar .bills { width: 66.4%; }
+    .mini-mix .bar .subscriptions { width: 6%; }
+    .mini-mix .bar .transfers { width: 25.7%; }
+    .mini-mix .bar .other { width: 1.9%; }
+
+    .mini-mix ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mini-mix li {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-mix li::before {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: #1e6b3c;
+      box-shadow: 0 0 0 1px #647a70;
+      content: "";
+    }
+
+    .mini-mix li:nth-child(2)::before { background: #87e558; }
+    .mini-mix li:nth-child(3)::before { background: #a9b9ae; }
+    .mini-mix li:nth-child(4)::before { background: #dce5de; }
+
+    .glance-options button {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 1px solid #b8cdbd;
+      border-radius: 6px;
+      background: var(--white);
+      color: #30463b;
+      font-size: .8125rem;
+      cursor: pointer;
+    }
+
+    .glance-options button[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .glance-view {
+      min-width: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--white);
+      color: #30463b;
+      font-size: .875rem;
+      line-height: 1.45;
+    }
+
+    .glance-view h3, .glance-view h4 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .glance-view p { margin: 8px 0; }
+    .glance-view ul { margin: 8px 0; padding-left: 20px; }
+    .glance-view li { margin: 5px 0; }
+    .glance-view small { font-size: .75rem; }
+
+    .glance-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .glance-options button {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .glance-chart {
+      display: grid;
+      gap: 4px 12px;
+      margin: 8px 0;
+    }
+
+    .glance-chart.is-category-chart { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .glance-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 5px 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .glance-bar-track {
+      grid-column: 1 / -1;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: var(--line);
+    }
+
+    .glance-bar > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+    .glance-bar-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .2s ease;
+      transform-origin: left;
+      animation: glance-bar-enter .2s ease-out;
+    }
+
+    @keyframes glance-bar-enter {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .glance-bar[data-kind="in"] .glance-bar-fill { background: #5a9a64; }
+    .glance-bar[data-kind="out"] .glance-bar-fill { background: #30463b; }
+    .glance-bar[aria-pressed="true"] { font-weight: 600; }
+
+    .glance-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin: 12px 0;
+    }
+
+    .glance-metrics div { flex: 1 1 80px; }
+    .glance-metrics dt { font-size: .75rem; }
+    .glance-metrics dd { margin: 2px 0 0; color: var(--ink); font-weight: 600; }
+
+    .glance-insight {
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--pale);
+    }
+
+    .glance-trend[data-direction="up"] { border-left: 4px solid var(--green); }
+    .glance-trend[data-direction="down"] { border-left: 4px solid #647a70; }
+    .glance-trend strong { font-size: 1.125rem; }
+    .glance-budget { width: 100%; accent-color: var(--green); }
+
+    .glance-detail {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .glance-view button:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    .savings-cta {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      background: var(--green);
+      color: var(--white);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .savings-cta:hover {
+      background: #153b2a;
+    }
+
+    .payments-user {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .payments-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--pale);
+      color: #30463b;
+      font-size: 0.8125rem;
+    }
+
+    .payments-notice svg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      fill: none;
+      stroke: var(--green);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .payments-notice p {
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .payments-notice strong {
+      color: var(--ink);
+    }
+
+    .payments-notice a {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .concept-highlight {
+      outline: 3px solid #87e558;
+      outline-offset: 3px;
+    }
+
+    .concept-walkthrough {
+      position: fixed;
+      z-index: 10;
+      right: 16px;
+      bottom: 16px;
+      width: min(390px, calc(100vw - 32px));
+      max-height: min(55vh, 420px);
+      overflow-y: auto;
+      padding: 16px;
+      border: 1px solid #cfd9d1;
+      border-radius: 12px;
+      background: var(--white);
+      box-shadow: 0 4px 20px rgb(17 27 21 / 18%);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .concept-walkthrough-header,
+    .concept-walkthrough-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .concept-walkthrough-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .concept-walkthrough h2 {
+      margin: 8px 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .concept-walkthrough > p {
+      margin: 0 0 12px;
+    }
+
+    .concept-walkthrough button {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid #cfd9d1;
+      border-radius: 5px;
+      background: var(--white);
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    .concept-walkthrough button:disabled {
+      color: #647a70;
+      cursor: not-allowed;
+    }
+
+    .concept-walkthrough button:focus-visible,
+    .concept-walkthrough h2:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    .concept-walkthrough .concept-next {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .concept-sample {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 6px;
+      background: var(--pale);
+    }
+
+    .concept-sample p {
+      margin: 0 0 8px;
+    }
+
+    .concept-sample p:last-child {
+      margin-bottom: 0;
+    }
+
+    .search-label {
+      display: block;
+      margin: 0 0 7px;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .sample-panel {
+      margin: 0 0 16px;
+    }
+
+    .sample-panel p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .sample-panel ul {
+      padding-left: 20px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .action-section {
+      grid-column: 1 / -1;
+      container-type: inline-size;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .action-grid.is-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .action-grid.is-layered {
+      gap: 0;
+      padding-right: var(--stack-space, 0px);
+      touch-action: pan-y;
+    }
+
+    .action-card {
+      position: relative;
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid #d7ddd7;
+      border-radius: 17px;
+      background: #fff7e6;
+    }
+
+    .action-card[data-urgency="immediate"] {
+      background: #fcebe9;
+    }
+
+    .action-card strong,
+    .action-card span {
+      display: block;
+    }
+
+    .action-card strong {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .action-card span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 400;
+    }
+
+    .action-card a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .action-card-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 12px;
+    }
+
+    .action-dismiss {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .action-card.is-dismissible .action-urgency,
+    .action-card.is-dismissible .immediate-kicker {
+      padding-right: 36px;
+    }
+
+    .action-dismiss:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    .immediate-action-card {
+      min-height: 0;
+      padding: 24px 16px;
+    }
+
+    .immediate-kicker {
+      margin: 0 0 5px;
+      color: #343a35;
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .action-section[data-layout="single"] .immediate-action-card {
+      padding: 16px;
+    }
+
+    .action-section[data-layout="single"] .immediate-kicker {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background: var(--canvas);
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .action-section[data-layout="single"] .immediate-actions {
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .immediate-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      color: #69716b;
+      font-size: 0.625rem;
+      letter-spacing: .04em;
+    }
+
+    .immediate-card-top strong {
+      font-size: inherit;
+      font-weight: 600;
+    }
+
+    .immediate-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .immediate-icon {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      place-items: center;
+      border-radius: 5px;
+      background: #171a18;
+      color: var(--white);
+    }
+
+    .immediate-icon svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    .immediate-copy {
+      min-width: 0;
+    }
+
+    .immediate-copy strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .immediate-copy span {
+      display: block;
+      margin-top: 2px;
+      color: #4c554f;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    .immediate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .immediate-actions button {
+      min-height: 44px;
+      padding: 0 9px;
+      border: 1px solid #707772;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .immediate-actions .review-suggestion {
+      flex: 1;
+      border-color: var(--lime);
+      background: var(--lime);
+    }
+
+    .immediate-feedback {
+      margin: 7px 0 0;
+      color: #30463b;
+      font-size: 0.6875rem;
+      line-height: 1.4;
+    }
+
+    .immediate-schedule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      font-size: 0.6875rem;
+    }
+
+    .immediate-schedule label {
+      font-weight: 600;
+    }
+
+    .immediate-schedule select,
+    .immediate-schedule button {
+      min-height: 26px;
+      font: inherit;
+    }
+
+    .immediate-schedule select {
+      min-width: 0;
+    }
+
+    .is-split .action-card,
+    .is-layered .action-card {
+      display: flex;
+      min-height: 0;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px;
+    }
+
+    .is-layered .action-card {
+      position: relative;
+      grid-area: 1 / 1;
+      z-index: var(--stack-layer);
+      transform: translateX(var(--stack-offset));
+      transition: transform .18s ease;
+    }
+
+    .is-layered .action-card:not(.is-active) > :not(.action-stack-select) {
+      visibility: hidden;
+    }
+
+    .is-layered .immediate-action-card {
+      display: block;
+    }
+
+    .action-stack-select {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 12px;
+      padding: 0;
+      border: 0;
+      border-radius: 0 17px 17px 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .action-stack-select:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: -2px;
+    }
+
+    .is-layered .action-copy strong:focus-visible,
+    .is-layered .immediate-copy strong:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    .action-copy {
+      min-width: 0;
+    }
+
+    .action-urgency {
+      margin: 0 0 3px;
+      color: #343a35;
+      font-size: 0.625rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .is-split .action-card a,
+    .is-layered .action-card a {
+      margin-top: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .action-card .action-feedback {
+      margin: 6px 0 0;
+      color: #30463b;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .action-more {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    #actions-view-all-count {
+      margin-top: 9px;
+    }
+
+    .payee-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      padding: 2px 0 6px;
+    }
+
+    .payee {
+      display: grid;
+      min-width: 45px;
+      justify-items: center;
+      gap: 5px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .payee .payee-avatar {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--pale);
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .payee-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .payee .payee-name {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .list-card {
+      overflow: hidden;
+    }
+
+    .list-row {
+      min-height: 62px;
+      padding: 11px 13px;
+    }
+
+    .list-row + .list-row {
+      border-top: 1px solid #edf0ed;
+    }
+
+    .list-main {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 0;
+    }
+
+    .list-copy {
+      min-width: 0;
+    }
+
+    .list-copy strong,
+    .list-copy span {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .list-copy strong {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .list-copy span {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 400;
+    }
+
+    .list-amount {
+      flex: 0 0 auto;
+      text-align: right;
+    }
+
+    .list-amount strong,
+    .list-amount span {
+      display: block;
+    }
+
+    .list-amount strong {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .list-amount span {
+      margin-top: 4px;
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+
+    .payment-row {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .payment-row:focus-visible,
+    .payment-back:focus-visible,
+    .payment-filters select:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: -3px;
+    }
+
+    .payment-back {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      color: var(--green);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .payment-screen-heading {
+      margin: 8px 0 16px;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+
+    .payment-sample-note {
+      margin: -8px 0 16px;
+      color: #53685b;
+      font-size: 0.8125rem;
+    }
+
+    .payment-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .payment-filters label {
+      display: grid;
+      flex: 1 1 130px;
+      gap: 4px;
+      min-width: 0;
+      color: #30463b;
+      font-size: 0.875rem;
+    }
+
+    .payment-filters select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .payment-empty {
+      margin: 0;
+      padding: 16px;
+      color: #53685b;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    #payments-page .entry-action,
+    #payments-page .immediate-actions button,
+    #payments-page .immediate-schedule button,
+    #payments-page .glance-options button {
+      min-height: 44px;
+      border-color: var(--green);
+      background: var(--white);
+      color: var(--green);
+    }
+
+    #payments-page .entry-action.is-primary,
+    #payments-page .immediate-actions .review-suggestion,
+    #payments-page .glance-options button[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--white);
+    }
+
+    #payments-page .entry-action:not(.is-primary):hover,
+    #payments-page .immediate-actions button:not(.review-suggestion):hover,
+    #payments-page .immediate-schedule button:hover,
+    #payments-page .glance-options button:not([aria-pressed="true"]):hover,
+    #payments-page .entry-action:not(.is-primary):active,
+    #payments-page .immediate-actions button:not(.review-suggestion):active,
+    #payments-page .immediate-schedule button:active,
+    #payments-page .glance-options button:not([aria-pressed="true"]):active {
+      background: var(--pale);
+    }
+
+    #payments-page .entry-action.is-primary:hover,
+    #payments-page .immediate-actions .review-suggestion:hover,
+    #payments-page .glance-options button[aria-pressed="true"]:hover,
+    #payments-page .entry-action.is-primary:active,
+    #payments-page .immediate-actions .review-suggestion:active,
+    #payments-page .glance-options button[aria-pressed="true"]:active {
+      background: #153b2a;
+    }
+
+    #payments-page .entry-action:disabled,
+    #payments-page .immediate-actions button:disabled,
+    #payments-page .immediate-schedule button:disabled,
+    #payments-page .glance-options button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    #payments-page .text-link,
+    #payments-page .action-card a {
+      color: var(--green);
+    }
+
+    #payments-page .text-link {
+      display: inline-flex;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #payments-page .text-link:hover,
+    #payments-page .action-card a:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    #payments-page .entry-action:focus-visible,
+    #payments-page .immediate-actions button:focus-visible,
+    #payments-page .immediate-schedule button:focus-visible,
+    #payments-page .text-link:focus-visible,
+    #payments-page .action-card a:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 2px;
+    }
+
+    #recent-preview {
+      display: grid;
+      gap: 8px;
+      overflow: visible;
+      border: 0;
+      background: transparent;
+    }
+
+    #recent-preview .payment-row {
+      border: 0;
+      border-radius: 17px;
+      background: var(--canvas);
+    }
+
+    .payment-detail-list {
+      margin: 0;
+    }
+
+    .payment-detail-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .payment-detail-list dt,
+    .payment-detail-list dd {
+      margin: 0;
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+
+    .payment-detail-list dd {
+      text-align: right;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    @media (min-width: 700px) {
+      .page {
+        padding: 24px 28px 40px;
+      }
+
+      #home-page,
+      #payments-page {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: 14px;
+      }
+
+      #home-page > .eyebrow,
+      #home-page > .page-heading,
+      #home-page > .subheading,
+      #payments-page > .payments-user,
+      #payments-page > .payment-tabs,
+      #payments-page > .payments-notice,
+      #payments-page > .search-label,
+      #payments-page > .payment-entry,
+      #payments-page > .entry-feedback,
+      #payments-page > .search-results,
+      #payments-page > .entry-panel,
+      #payments-page > .sample-panel {
+        grid-column: 1 / -1;
+      }
+
+      #home-page > .section,
+      #payments-page > .section {
+        margin-top: 0;
+      }
+
+      #payments-page > .section {
+        align-self: start;
+      }
+    }
+
+    @media (min-width: 1000px) {
+      #home-page,
+      #payments-page {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      #home-page > .eyebrow,
+      #home-page > .page-heading,
+      #home-page > .subheading,
+      #payments-page > .payments-user,
+      #payments-page > .payment-tabs,
+      #payments-page > .payments-notice,
+      #payments-page > .search-label,
+      #payments-page > .payment-entry,
+      #payments-page > .entry-feedback,
+      #payments-page > .search-results,
+      #payments-page > .entry-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    body[data-presentation="demo"] .presentation-stage {
+      padding: 24px;
+      background: #edf1ed;
+    }
+
+    body[data-presentation="demo"] .app {
+      box-sizing: content-box;
+      width: min(var(--demo-width), calc(100% - 2px));
+      height: var(--demo-height);
+      overflow: auto;
+      scrollbar-width: none;
+      border: 1px solid #e1e8e2;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgb(22 46 31 / 8%);
+    }
+
+    body[data-presentation="demo"] .app::-webkit-scrollbar {
+      display: none;
+    }
+
+    body[data-presentation="demo"] .app:focus-visible {
+      outline: 3px solid #a9ed89;
+      outline-offset: 3px;
+    }
+
+    body[data-demo-viewport="iphone-17-pro"] {
+      --demo-width: 402px;
+      --demo-height: 874px;
+    }
+
+    body[data-demo-viewport="iphone-16-pro-max"] {
+      --demo-width: 440px;
+      --demo-height: 956px;
+    }
+
+    body[data-demo-viewport="iphone-16e"] {
+      --demo-width: 390px;
+      --demo-height: 844px;
+    }
+
+    body[data-presentation="demo"] #home-page,
+    body[data-presentation="demo"] #payments-page {
+      display: block;
+    }
+
+    body[data-presentation="demo"] .page {
+      padding: 20px 16px 30px;
+    }
+
+    body[data-presentation="demo"] #payments-page > .section {
+      margin-top: 24px;
+    }
+
+    @media (max-width: 699px) {
+      body[data-presentation="demo"] .presentation-stage {
+        padding: 0;
+      }
+
+      .preview-controls {
+        justify-content: center;
+      }
+    }
+
+    .page[hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+
+      .glance-bar-fill { animation: none; }
+    }
+  </style>
+</head>
+<body data-presentation="demo" data-demo-viewport="iphone-17-pro">
+  <div class="preview-controls" aria-label="Prototype presentation controls">
+    <div class="preview-experience" role="group" aria-label="Experience">
+      <span>Experience</span>
+      <div class="experience-segments">
+        <button type="button" data-experience-choice="payments" aria-pressed="false">Payments 360</button>
+        <button type="button" data-experience-choice="home" aria-pressed="false">PFM</button>
+      </div>
+    </div>
+    <div class="demo-size-controls" id="demo-size-controls">
+      <label for="demo-viewport">iPhone viewport</label>
+      <select id="demo-viewport">
+        <option value="iphone-17-pro">iPhone 17 Pro · 402 × 874</option>
+        <option value="iphone-16-pro-max">iPhone 16 Pro Max · 440 × 956</option>
+        <option value="iphone-16e">iPhone 16e · 390 × 844</option>
+      </select>
+      <label for="action-quick-select">Take Action Cards</label>
+      <select id="action-quick-select">
+        <option value="1">1 Card</option>
+        <option value="2" selected>2 Cards</option>
+        <option value="5">5 Cards</option>
+        <option value="custom" hidden disabled>Custom</option>
+      </select>
+      <label for="glance-select">Money at a Glance</label>
+      <select id="glance-select">
+        <option value="overview">Spending Overview</option>
+        <option value="cashflow">Money In vs. Money Out</option>
+        <option value="trends">Payment Trends</option>
+        <option value="recurring">Recurring Payments</option>
+        <option value="subscriptions">Subscriptions</option>
+        <option value="upcoming">Upcoming Payments</option>
+        <option value="insights">AI Financial Insights</option>
+        <option value="spending">Spending &amp; Budget</option>
+        <option value="opportunities">Financial Opportunities</option>
+      </select>
+      <label for="persona-select">Customer persona</label>
+      <select id="persona-select">
+        <option value="explorer">New Explorer</option>
+        <option value="regular" selected>Growing Regular</option>
+        <option value="power">Power User</option>
+      </select>
+      <label for="onboarding-select">Onboarding</label>
+      <select id="onboarding-select">
+        <option value="tour">Full Tour</option>
+        <option value="changed" selected>What's Changed</option>
+        <option value="skip">Skip</option>
+      </select>
+      <button type="button" id="onboarding-launch" hidden>Open guidance</button>
+    </div>
+    <div class="scenario-controls" id="scenario-controls">
+      <button type="button" id="scenario-toggle" aria-expanded="false" aria-controls="scenario-popover">Demo</button>
+      <div class="scenario-popover" id="scenario-popover" aria-hidden="true" inert>
+        <label for="action-count">Take Action items</label>
+        <select id="action-count">
+          <option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>9</option><option>10</option>
+        </select>
+        <label for="education-category">Education</label>
+        <select id="education-category">
+          <option value="features">Familiar features</option>
+          <option value="getting-started">Getting started</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview-mode" role="group" aria-label="Presentation mode">
+      <span class="preview-mode-label">Preview</span>
+      <button type="button" data-presentation-choice="browser" aria-pressed="false">Browser mode</button>
+      <button type="button" data-presentation-choice="demo" aria-pressed="true">Demo mode</button>
+    </div>
+  </div>
+  <div class="presentation-stage">
+    <div class="app" role="region" aria-label="Simulated banking application" tabindex="0">
+    <main>
+      <section class="page" id="home-page" aria-labelledby="home-title">
+        <p class="eyebrow">Personal financial management</p>
+        <h1 class="page-heading" id="home-title">Your money</h1>
+        <p class="subheading">Where your money is going | May 2025</p>
+
+        <section class="balance-card" aria-label="Monthly payments">
+          <p class="balance-label">Monthly payments</p>
+          <p class="balance-amount">$2,486.40</p>
+          <p class="balance-change">+$138 vs. April</p>
+          <p class="balance-date">April total: $2,348.92</p>
+          <div class="balance-meta">
+            <span class="pill">8 recurring subscriptions</span>
+            <span class="pill">$148.40 total pending</span>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="payment-mix-title">
+          <div class="section-heading">
+            <h2 id="payment-mix-title">Payment mix · May</h2>
+          </div>
+          <div class="spend-card">
+            <div class="bar" aria-label="Payment mix: bills 66.4%, subscriptions 6%, transfers 25.7%, other payments 1.9%">
+              <span class="bills"></span><span class="subscriptions"></span><span class="transfers"></span><span class="other"></span>
+            </div>
+            <div class="spend-row"><span>Bills</span><strong>$1,650.00</strong></div>
+            <div class="spend-row"><span>Subscriptions</span><strong>$148.40</strong></div>
+            <div class="spend-row"><span>Transfers</span><strong>$640.00</strong></div>
+            <div class="spend-row"><span>Other payments</span><strong>$48.00</strong></div>
+          </div>
+        </section>
+
+        <section class="section insight" aria-label="AI insight" data-dismissible-insight>
+          <button class="insight-dismiss" type="button" aria-label="Dismiss recurring payment insight">×</button>
+          <p class="insight-tag">AI INSIGHT</p>
+          <p class="insight-description">Your recurring payments increased this month. We found three expenses worth reviewing. Check the details before paying again.</p>
+          <a class="insight-link" href="#savings-title">Review opportunities →</a>
+        </section>
+
+        <section class="section" aria-labelledby="savings-title">
+          <div class="section-heading">
+            <h2 id="savings-title" tabindex="-1">Savings opportunities</h2>
+          </div>
+          <div class="opportunity-list">
+            <article class="opportunity">
+              <div><strong>StreamFlix</strong><span>$18.99 / mo · Up $4 from April. Check your current plan.</span></div>
+            </article>
+            <article class="opportunity">
+              <div><strong>CloudBox</strong><span>$12 / mo · You also paid for Drive Plus this month. Check for overlap.</span></div>
+            </article>
+            <article class="opportunity">
+              <div><strong>FitClub</strong><span>$29 / mo · Renews June 4. Review the membership before your next charge.</span></div>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="payments-page" aria-labelledby="payments-title" hidden>
+        <div class="payments-user">Alex</div>
+        <h1 class="visually-hidden" id="payments-title" tabindex="-1">Payments</h1>
+
+        <nav class="payment-tabs" aria-label="Payment sections">
+          <button class="tab" type="button" aria-pressed="true" data-payment-route="payments">Payments</button>
+          <button class="tab" type="button" aria-pressed="false">Request</button>
+          <button class="tab" type="button" aria-pressed="false" data-payment-route="activity">Activity</button>
+          <button class="tab" type="button" aria-pressed="false">More</button>
+        </nav>
+
+        <div class="payments-notice" id="education-prompt">
+          <svg data-education-icon="features" data-icon-status="temporary" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"></path>
+          </svg>
+          <svg data-education-icon="getting-started" data-icon-status="temporary" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="9"></circle><path d="M12 10.5v5M12 7.5h.01"></path>
+          </svg>
+          <div>
+            <p><strong id="education-headline">Your payment features are still here</strong></p>
+            <p><span id="education-copy">See where to find the payment tools you know.</span> <a href="#education-panel" id="education-link" aria-expanded="false" aria-controls="education-panel">Explore features</a></p>
+          </div>
+        </div>
+        <section class="section sample-panel" id="education-panel" aria-labelledby="education-title" hidden>
+          <div class="section-heading">
+            <h2 id="education-title" tabindex="-1">Finding payment features</h2>
+            <button class="entry-action" type="button" id="education-close">Close</button>
+          </div>
+          <p id="education-description"></p>
+          <ul id="education-steps"></ul>
+        </section>
+
+        <h2 class="search-label" id="entry-heading">What would you like to do?</h2>
+        <form class="payment-entry" id="recipient-search-form" role="search" aria-label="Find a recipient">
+          <button class="entry-icon" id="search-toggle" type="submit" aria-label="Search recipients" aria-disabled="true">
+            <svg data-icon-status="temporary" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+          </button>
+          <input class="entry-input" id="recipient-search" type="search" aria-label="Search for someone to pay" placeholder="Search by name" autocomplete="off">
+          <button class="entry-icon" id="ai-toggle" type="button" aria-label="Open AI-assisted payment" aria-expanded="false" aria-controls="ai-panel">
+            <svg data-icon-status="temporary" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.8 13.7 9l6.1 2-6.1 2L12 19.2 10.3 13l-6.1-2 6.1-2L12 2.8Z"></path>
+              <path d="m19.2 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path>
+            </svg>
+          </button>
+          <button class="entry-icon" id="scan-toggle" type="button" aria-label="Open scan experience" aria-expanded="false" aria-controls="scan-panel">
+            <svg data-icon-status="temporary" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+              <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+          </button>
+        </form>
+        <p class="entry-feedback" id="search-feedback" role="status" aria-live="polite"></p>
+        <div class="search-results" id="search-results" role="list" aria-live="polite" hidden></div>
+
+        <section class="entry-panel" id="ai-panel" aria-labelledby="ai-title" hidden>
+          <h3 id="ai-title">AI-assisted payment</h3>
+          <p>Describe what you need to pay. This prototype uses sample responses and will not send a payment.</p>
+          <form class="ai-form" id="ai-form">
+            <label for="ai-request">What would you like to pay?</label>
+            <div class="ai-input-row">
+              <input class="ai-input" id="ai-request" type="text" placeholder="I need to pay my electric bill" autocomplete="off">
+              <button class="entry-action is-primary" type="submit">Get help</button>
+            </div>
+          </form>
+          <p id="ai-response" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="entry-panel" id="scan-panel" aria-labelledby="scan-title" hidden>
+          <h3 id="scan-title">Scan a bill or payment document</h3>
+          <p>Preview a sample scan. This prototype does not access your camera.</p>
+          <div class="sample-bill">
+            <strong>Metro Electric · Sample bill</strong>
+            <span>Amount due: $146.40</span>
+            <span>Due May 12</span>
+          </div>
+          <button class="entry-action is-primary" id="scan-sample" type="button">Scan sample bill</button>
+          <p id="scan-response" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section action-section" id="action-section" aria-labelledby="actions-title">
+          <div class="section-heading">
+            <h2 id="actions-title">Take Action</h2>
+            <button class="text-link" id="actions-view-all" type="button" aria-expanded="false" aria-controls="action-list">View all</button>
+          </div>
+          <div class="action-grid" id="action-list" aria-label="Actions requiring attention"></div>
+          <p class="action-more" id="action-more" hidden></p>
+          <button class="text-link" id="actions-view-all-count" type="button" aria-expanded="false" aria-controls="action-list" hidden></button>
+        </section>
+
+        <section class="section payment-card" aria-labelledby="glance-title">
+          <div class="section-heading">
+            <h2 id="glance-title"><button class="glance-toggle" id="glance-toggle" type="button" aria-expanded="false" aria-controls="glance-content">Your Money at a Glance <span class="glance-chevron" aria-hidden="true"></span></button></h2>
+          </div>
+          <div class="glance-toggle-copy" id="glance-summary-content"></div>
+          <div id="glance-content" hidden>
+            <section class="savings-prompt" aria-label="Financial insight">
+              <div id="glance-overview">
+                <div class="glance-summary">
+                  <p class="glance-summary-label">Spending overview · May 2025</p>
+                  <p class="glance-summary-line"><strong>$2,486.40</strong><span>Paid in May</span><span class="glance-summary-comparison"><span aria-hidden="true">↗ </span><span class="comparison-value">+$138</span> vs. April</span></p>
+                </div>
+                <p>See where your money is going, what's coming next, and what you can do to stay in control.</p>
+                <aside class="mini-mix" aria-label="May payment mix">
+                  <h3>May 2025 mix</h3>
+                  <div class="bar" aria-hidden="true">
+                    <span class="bills"></span><span class="subscriptions"></span><span class="transfers"></span><span class="other"></span>
+                  </div>
+                  <ul>
+                    <li>Bills <span>66.4%</span></li>
+                    <li>Subscriptions <span>6%</span></li>
+                    <li>Transfers <span>25.7%</span></li>
+                    <li>Other <span>1.9%</span></li>
+                  </ul>
+                </aside>
+                <small>Fictional historical snapshot.</small>
+              </div>
+              <div class="glance-view" id="glance-view" hidden></div>
+              <p id="glance-sample-note" hidden>Fictional examples; some entries are not shown in Activity.</p>
+              <a class="entry-action savings-cta is-primary" href="#home">Explore your finances</a>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="pay-again-title">
+          <div class="section-heading">
+            <h2 id="pay-again-title">Pay Again</h2>
+            <button class="text-link" id="recipients-toggle" type="button" aria-expanded="false" aria-controls="recipients-panel">View all</button>
+          </div>
+          <div class="payee-row" id="payee-list"></div>
+          <div id="recipients-panel" hidden>
+            <p class="action-more">Sample recipient list</p>
+            <ul id="all-recipients"></ul>
+          </div>
+          <p class="empty-state" id="no-payees">No matching payees. Try another search.</p>
+        </section>
+
+        <section class="section" aria-labelledby="upcoming-title">
+          <div class="section-heading">
+            <h2 id="upcoming-title">Upcoming payments</h2>
+            <a class="text-link" href="#upcoming">View all</a>
+          </div>
+          <div class="list-card" id="upcoming-preview"></div>
+        </section>
+
+        <section class="section" aria-labelledby="recent-title">
+          <div class="section-heading">
+            <h2 id="recent-title">Recent payments</h2>
+            <a class="text-link" href="#activity">View activity</a>
+          </div>
+          <div class="list-card" id="recent-preview"></div>
+        </section>
+
+        <section class="section insight" aria-labelledby="insights-title" data-dismissible-insight>
+          <button class="insight-dismiss" type="button" aria-label="Dismiss recurring payment insight">×</button>
+          <div class="section-heading">
+            <h2 class="insight-title" id="insights-title">AI Insights
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.8 13.7 9l6.1 2-6.1 2L12 19.2 10.3 13l-6.1-2 6.1-2L12 2.8Z"></path>
+                <path d="m19.2 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path>
+              </svg>
+            </h2>
+          </div>
+          <h3 class="insight-subheading">3 expenses worth a closer look</h3>
+          <p class="insight-description">Your recurring payments increased this month. We've identified three expenses you may want to review.</p>
+          <a class="insight-link" href="#savings-title">Review opportunities →</a>
+        </section>
+
+        <section class="section insight subscription-insight" aria-labelledby="subscription-title" data-dismissible-insight>
+          <button class="insight-dismiss" type="button" aria-label="Dismiss subscription insight">×</button>
+          <p class="insight-tag">SUBSCRIPTIONS</p>
+          <h2 class="subscription-headline" id="subscription-title">Save <strong>$120</strong> a year</h2>
+          <p class="subscription-qualification">Potential annual savings</p>
+          <p class="insight-description">Cancel this subscription to save.</p>
+          <details class="subscription-details">
+            <summary>Check details <span aria-hidden="true">→</span></summary>
+            <p>This fictional example estimates up to $120 in potential annual savings. Subscription details are not available in this prototype. No subscription will be canceled.</p>
+          </details>
+        </section>
+      </section>
+      <section class="page" id="upcoming-page" aria-labelledby="upcoming-page-title" hidden>
+        <a class="payment-back" href="#payments">← Payments</a>
+        <h1 class="payment-screen-heading" id="upcoming-page-title" tabindex="-1">Upcoming payments</h1>
+        <p class="payment-sample-note">Fictional payment data for demonstration.</p>
+        <div class="list-card" id="upcoming-list"></div>
+      </section>
+      <section class="page" id="activity-page" aria-labelledby="activity-page-title" hidden>
+        <a class="payment-back" href="#payments">← Payments</a>
+        <h1 class="payment-screen-heading" id="activity-page-title" tabindex="-1">Activity</h1>
+        <p class="payment-sample-note">Fictional payment data for demonstration.</p>
+        <div class="payment-filters">
+          <label for="activity-year">Year
+            <select id="activity-year">
+              <option value="all">All years</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+            </select>
+          </label>
+          <label for="activity-type">Payment type
+            <select id="activity-type">
+              <option value="all">All payment types</option>
+              <option value="Zelle">Zelle</option>
+              <option value="Bill Pay">Bill Pay</option>
+              <option value="Transfers">Transfers</option>
+              <option value="CheckFree Next">CheckFree Next</option>
+            </select>
+          </label>
+        </div>
+        <div class="list-card" id="activity-list" aria-live="polite"></div>
+      </section>
+      <section class="page" id="payment-detail-page" aria-labelledby="payment-detail-title" hidden>
+        <a class="payment-back" id="payment-detail-back" href="#activity">← Activity</a>
+        <h1 class="payment-screen-heading" id="payment-detail-title" tabindex="-1">Payment details</h1>
+        <p class="payment-sample-note">Fictional payment data for demonstration.</p>
+        <dl class="payment-detail-list" id="payment-detail-list"></dl>
+        <p class="payment-empty" id="payment-detail-message" hidden></p>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <section class="concept-walkthrough" id="onboarding-walkthrough" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-description" hidden>
+    <div class="concept-walkthrough-header">
+      <p id="onboarding-progress"></p>
+      <button id="onboarding-close" type="button">Close</button>
+    </div>
+    <h2 id="onboarding-title" tabindex="-1"></h2>
+    <p id="onboarding-description"></p>
+    <div class="concept-walkthrough-controls">
+      <button id="onboarding-previous" type="button">Back</button>
+      <button class="concept-next" id="onboarding-next" type="button">Next</button>
+    </div>
+  </section>
+
+  <section class="concept-walkthrough" id="concept-walkthrough" role="dialog" aria-labelledby="concept-title" aria-describedby="concept-description" hidden>
+    <div class="concept-walkthrough-header">
+      <p id="concept-progress"></p>
+      <button id="concept-close" type="button">Close</button>
+    </div>
+    <h2 id="concept-title" tabindex="-1"></h2>
+    <p id="concept-description"></p>
+    <div class="concept-sample" id="concept-sample" hidden>
+      <p>Fictional suggestion: pay Metro Electric $186.40 on December 20. This is not a confirmed payment.</p>
+      <button id="concept-review" type="button">Review suggestion</button>
+      <div id="concept-review-details" hidden>
+        <p>Review: Metro Electric · $186.40 · December 20. No payment has been scheduled.</p>
+        <button id="concept-confirm" type="button">Confirm sample payment</button>
+      </div>
+      <p id="concept-confirmation" role="status" tabindex="-1" hidden></p>
+    </div>
+    <div class="concept-walkthrough-controls">
+      <button id="concept-previous" type="button">Previous</button>
+      <button class="concept-next" id="concept-next" type="button">Next</button>
+    </div>
+  </section>
+
+  <script>
+    const homePage = document.querySelector("#home-page");
+    const paymentsPage = document.querySelector("#payments-page");
+    const upcomingPage = document.querySelector("#upcoming-page");
+    const activityPage = document.querySelector("#activity-page");
+    const paymentDetailPage = document.querySelector("#payment-detail-page");
+    const experienceButtons = [...document.querySelectorAll("[data-experience-choice]")];
+    const activityYear = document.querySelector("#activity-year");
+    const activityType = document.querySelector("#activity-type");
+    const sampleNow = new Date();
+    const sampleDate = (offset, hour = 10, minute = 0) =>
+      new Date(sampleNow.getFullYear(), sampleNow.getMonth(), sampleNow.getDate() + offset, hour, minute);
+    const paymentRecords = [
+      { id: "city-power", recipient: "City Power", cents: 14218, type: "Bill Pay", frequency: "Recurring", status: "scheduled", createdAt: sampleDate(-7), scheduledAt: sampleDate(0) },
+      { id: "oak-street", recipient: "Oak Street Rent", cents: 185000, type: "Transfers", frequency: "Recurring", status: "scheduled", createdAt: sampleDate(-5), scheduledAt: sampleDate(4) },
+      { id: "metro-water", recipient: "Metro Water", cents: 6840, type: "CheckFree Next", frequency: "One-time", status: "scheduled", createdAt: sampleDate(-3), scheduledAt: sampleDate(14) },
+      { id: "hill-internet", recipient: "Hill Internet", cents: 7999, type: "Bill Pay", frequency: "Recurring", status: "scheduled", createdAt: sampleDate(-4), scheduledAt: sampleDate(15) },
+      { id: "green-insurance", recipient: "Green Insurance", cents: 12450, type: "Bill Pay", frequency: "One-time", status: "scheduled", createdAt: sampleDate(-6), scheduledAt: sampleDate(32) },
+      { id: "maya-chen", recipient: "Maya Chen", cents: 12000, type: "Zelle", status: "pending", sentAt: sampleDate(-1, 14, 30) },
+      { id: "metro-cable", recipient: "Metro Cable", cents: 17000, type: "Bill Pay", status: "completed", sentAt: sampleDate(-5, 9), completedAt: sampleDate(-4, 11, 15) },
+      { id: "lake-phone", recipient: "Lake Phone", cents: 5500, type: "CheckFree Next", status: "completed", sentAt: sampleDate(-15, 8), completedAt: sampleDate(-14, 10, 30) },
+      { id: "park-services", recipient: "Park Services", cents: 8500, type: "Transfers", status: "completed", sentAt: sampleDate(-16, 8), completedAt: sampleDate(-15, 13) },
+      { id: "old-pending", recipient: "Riley Morgan", cents: 4800, type: "Zelle", status: "pending", sentAt: sampleDate(-21, 12) },
+      { id: "history-2024", recipient: "North Electric", cents: 9875, type: "Bill Pay", status: "completed", sentAt: new Date(2024, 2, 11, 9), completedAt: new Date(2024, 2, 12, 14, 20) },
+      { id: "history-2025", recipient: "Jordan Lee", cents: 6500, type: "Zelle", status: "completed", sentAt: new Date(2025, 4, 19, 10), completedAt: new Date(2025, 4, 19, 10, 5) },
+      { id: "history-2026", recipient: "Harbor Internet", cents: 7200, type: "CheckFree Next", status: "completed", sentAt: new Date(2026, 1, 9, 8), completedAt: new Date(2026, 1, 10, 11, 30) }
+    ].filter((payment) => payment.status === "scheduled" || (payment.completedAt || payment.sentAt) <= sampleNow);
+    const paymentDateFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const paymentDateTimeFormatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    const paymentCurrencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+    function calendarDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function addCalendarDays(date, days) {
+      const result = calendarDay(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function paymentActivityDate(payment) {
+      if (payment.status === "scheduled") return payment.createdAt;
+      return payment.status === "completed" ? payment.completedAt : payment.sentAt;
+    }
+
+    function paymentStatus(payment) {
+      if (payment.status === "scheduled") return "Scheduled";
+      return payment.status === "completed" ? "Completed" : "On its way";
+    }
+
+    function upcomingPayments(payments, now, limitDays) {
+      const today = calendarDay(now);
+      const lastDay = limitDays === undefined ? null : addCalendarDays(today, limitDays);
+      return payments.filter((payment) => {
+        if (payment.status !== "scheduled") return false;
+        const day = calendarDay(payment.scheduledAt);
+        return day >= today && (lastDay === null || day <= lastDay);
+      }).sort((a, b) => a.scheduledAt - b.scheduledAt);
+    }
+
+    function recentPayments(payments, now) {
+      const today = calendarDay(now);
+      const firstDay = addCalendarDays(today, -14);
+      return payments.filter((payment) => {
+        if (payment.status === "scheduled") return false;
+        const activity = paymentActivityDate(payment);
+        const day = calendarDay(activity);
+        return activity <= now && day <= today && (day >= firstDay || payment.status === "pending");
+      }).sort((a, b) => paymentActivityDate(b) - paymentActivityDate(a));
+    }
+
+    function paymentRow(payment, source, fullActivity = false) {
+      const row = document.createElement("a");
+      row.className = "list-row payment-row";
+      row.href = `#${source}/payment/${payment.id}`;
+      const main = document.createElement("div");
+      main.className = "list-main";
+      const copy = document.createElement("div");
+      copy.className = "list-copy";
+      const recipient = document.createElement("strong");
+      recipient.textContent = payment.recipient;
+      const date = document.createElement("span");
+      if (source === "upcoming") {
+        const autopay = payment.frequency === "Recurring" ? " · Autopay" : "";
+        date.textContent = `${paymentDateFormatter.format(payment.scheduledAt)}${autopay}`;
+      } else {
+        const verb = payment.status === "scheduled" ? "Created" : payment.status === "pending" ? "Sent" : "Completed";
+        const prefix = fullActivity ? `${payment.type} · ` : "";
+        date.textContent = `${prefix}${verb} ${paymentDateTimeFormatter.format(paymentActivityDate(payment))}`;
+      }
+      copy.append(recipient, date);
+      main.append(copy);
+      const amount = document.createElement("div");
+      amount.className = "list-amount";
+      const value = document.createElement("strong");
+      value.textContent = `${payment.status === "scheduled" ? "" : "−"}${paymentCurrencyFormatter.format(payment.cents / 100)}`;
+      const status = document.createElement("span");
+      status.textContent = paymentStatus(payment);
+      amount.append(value, status);
+      row.append(main, amount);
+      return row;
+    }
+
+    function renderPaymentList(container, payments, source, emptyMessage, fullActivity = false) {
+      container.replaceChildren();
+      if (!payments.length) {
+        const empty = document.createElement("p");
+        empty.className = "payment-empty";
+        empty.textContent = emptyMessage;
+        container.append(empty);
+        return;
+      }
+      payments.forEach((payment) => container.append(paymentRow(payment, source, fullActivity)));
+    }
+
+    function renderActivity() {
+      const year = activityYear.value;
+      const type = activityType.value;
+      const payments = paymentRecords.filter((payment) =>
+        (year === "all" || paymentActivityDate(payment).getFullYear() === Number(year)) &&
+        (type === "all" || payment.type === type)
+      ).sort((a, b) => paymentActivityDate(b) - paymentActivityDate(a));
+      renderPaymentList(document.querySelector("#activity-list"), payments, "activity", "No payment activity matches these filters.", true);
+    }
+
+    function renderPaymentLists() {
+      const now = new Date();
+      renderPaymentList(document.querySelector("#upcoming-preview"), upcomingPayments(paymentRecords, now, 14), "upcoming", "No payments scheduled in the next 14 days.");
+      renderPaymentList(document.querySelector("#upcoming-list"), upcomingPayments(paymentRecords, now), "upcoming", "No upcoming scheduled payments.");
+      renderPaymentList(document.querySelector("#recent-preview"), recentPayments(paymentRecords, now), "activity", "No recent payment activity.");
+      renderActivity();
+    }
+
+    function schedulePaymentRefresh() {
+      const now = new Date();
+      const delay = addCalendarDays(now, 1) - now + 100;
+      setTimeout(() => {
+        renderPaymentLists();
+        schedulePaymentRefresh();
+      }, delay);
+    }
+
+    function renderPaymentDetail(source, id) {
+      const back = document.querySelector("#payment-detail-back");
+      back.href = `#${source}`;
+      back.textContent = source === "activity" ? "← Activity" : "← Upcoming payments";
+      const list = document.querySelector("#payment-detail-list");
+      const message = document.querySelector("#payment-detail-message");
+      const payment = paymentRecords.find((item) => item.id === id);
+      list.replaceChildren();
+      message.hidden = Boolean(payment);
+      if (!payment) {
+        message.textContent = "Payment not found.";
+        return;
+      }
+      const fields = [
+        ["Recipient", payment.recipient],
+        ["Amount", paymentCurrencyFormatter.format(payment.cents / 100)],
+        ["Payment type", payment.type],
+        ["Status", paymentStatus(payment)]
+      ];
+      if (payment.status === "scheduled") {
+        fields.push(["Frequency", payment.frequency], ["Scheduled date", paymentDateFormatter.format(payment.scheduledAt)], ["Created", paymentDateTimeFormatter.format(payment.createdAt)]);
+      } else {
+        fields.push(["Sent", paymentDateTimeFormatter.format(payment.sentAt)]);
+        if (payment.completedAt) fields.push(["Completed", paymentDateTimeFormatter.format(payment.completedAt)]);
+      }
+      fields.forEach(([label, value]) => {
+        const row = document.createElement("div");
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = label;
+        description.textContent = value;
+        row.append(term, description);
+        list.append(row);
+      });
+    }
+
+    function renderRoute() {
+      const hash = window.location.hash;
+      const detail = /^#(activity|upcoming)\/payment\/([a-z0-9-]+)$/.exec(hash);
+      const onPayments = hash === "#payments" || hash === "#activity" || hash === "#upcoming" || Boolean(detail);
+      homePage.hidden = onPayments;
+      paymentsPage.hidden = hash !== "#payments";
+      upcomingPage.hidden = hash !== "#upcoming";
+      activityPage.hidden = hash !== "#activity";
+      paymentDetailPage.hidden = !detail;
+      if (detail) renderPaymentDetail(detail[1], detail[2]);
+      renderPaymentLists();
+      experienceButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.experienceChoice === (onPayments ? "payments" : "home")));
+      });
+      if (hash === "#payments" || hash === "#activity" || detail) {
+        const activeTab = hash === "#payments" ? "payments" : detail ? detail[1] : "activity";
+        if (activeTab === "payments" || activeTab === "activity") {
+          document.querySelectorAll(".tab").forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.paymentRoute === activeTab)));
+        }
+      }
+      document.title = detail ? "Payment details | Payments 360" : hash === "#activity" ? "Activity | Payments 360" : hash === "#upcoming" ? "Upcoming payments | Payments 360" : onPayments ? "Payments | Payments 360" : "Payments 360 | Your money";
+      const app = document.querySelector(".app");
+      app.scrollTop = 0;
+      window.scrollTo(0, 0);
+      const heading = detail ? "#payment-detail-title" : hash === "#activity" ? "#activity-page-title" : hash === "#upcoming" ? "#upcoming-page-title" : hash === "#payments" ? "#payments-title" : null;
+      if (heading) document.querySelector(heading).focus({ preventScroll: true });
+      if (window.location.hash === "#savings-title") {
+        requestAnimationFrame(() => {
+          if (window.location.hash !== "#savings-title") return;
+          const target = document.querySelector("#savings-title");
+          target.focus({ preventScroll: true });
+          if (document.body.dataset.presentation === "demo") {
+            app.scrollTop += target.getBoundingClientRect().top - app.getBoundingClientRect().top - 16;
+          } else {
+            target.scrollIntoView({ block: "start" });
+          }
+        });
+      }
+    }
+
+    window.addEventListener("hashchange", renderRoute);
+    experienceButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        window.location.hash = button.dataset.experienceChoice;
+      });
+    });
+    activityYear.addEventListener("change", renderActivity);
+    activityType.addEventListener("change", renderActivity);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) renderPaymentLists();
+    });
+    renderRoute();
+    schedulePaymentRefresh();
+
+    const educationLink = document.querySelector("#education-link");
+    const educationPanel = document.querySelector("#education-panel");
+    const educationCategory = document.querySelector("#education-category");
+    const educationContent = {
+      features: {
+        headline: "Your payment features are still here",
+        copy: "See where to find the payment tools you know.",
+        cta: "Explore features",
+        title: "Finding payment features",
+        description: "Use these familiar payment tools in this sample experience:",
+        steps: [
+          "Zelle: search for a recipient by name, Zelle tag, or phone number. The Zelle tab is a navigation example.",
+          "Bill Pay: search for a biller by name or account number.",
+          "Activity: select Activity or View activity to review payment history."
+        ]
+      },
+      "getting-started": {
+        headline: "New to payments?",
+        copy: "See how to get started with payments.",
+        cta: "Get started",
+        title: "Getting started",
+        description: "Explore the sample payment experience at your own pace:",
+        steps: [
+          "Search for a person or biller using at least three characters.",
+          "Review upcoming payments or select View activity to see payment history.",
+          "This prototype uses fictional data and does not send payments."
+        ]
+      }
+    };
+    function renderEducation() {
+      const content = educationContent[educationCategory.value];
+      document.querySelector("#education-headline").textContent = content.headline;
+      document.querySelector("#education-copy").textContent = content.copy;
+      educationLink.textContent = content.cta;
+      document.querySelector("#education-title").textContent = content.title;
+      document.querySelector("#education-description").textContent = content.description;
+      const steps = document.querySelector("#education-steps");
+      steps.replaceChildren(...content.steps.map((text) => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+      }));
+      document.querySelectorAll("[data-education-icon]").forEach((icon) => {
+        icon.toggleAttribute("hidden", icon.dataset.educationIcon !== educationCategory.value);
+      });
+      educationPanel.hidden = true;
+      educationLink.setAttribute("aria-expanded", "false");
+    }
+    educationCategory.addEventListener("change", renderEducation);
+    renderEducation();
+    educationLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      const opening = educationPanel.hidden;
+      educationPanel.hidden = !opening;
+      educationLink.setAttribute("aria-expanded", String(opening));
+      if (opening) document.querySelector("#education-title").focus({ preventScroll: true });
+    });
+    document.querySelector("#education-close").addEventListener("click", () => {
+      educationPanel.hidden = true;
+      educationLink.setAttribute("aria-expanded", "false");
+      educationLink.focus();
+    });
+
+    document.querySelectorAll("[data-dismissible-insight]").forEach((insight) => {
+      let touchStart = null;
+      function dismissInsight() {
+        const hadFocus = insight.contains(document.activeElement);
+        insight.hidden = true;
+        if (hadFocus) document.querySelector(".app").focus({ preventScroll: true });
+      }
+
+      insight.querySelector(".insight-dismiss").addEventListener("click", dismissInsight);
+      insight.addEventListener("touchstart", (event) => {
+        if (event.touches.length !== 1) {
+          touchStart = null;
+          return;
+        }
+        const touch = event.touches[0];
+        touchStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+      }, { passive: true });
+      insight.addEventListener("touchcancel", () => { touchStart = null; });
+      insight.addEventListener("touchend", (event) => {
+        if (!touchStart) return;
+        const touch = [...event.changedTouches].find((item) => item.identifier === touchStart.id);
+        if (touch) {
+          const dx = touch.clientX - touchStart.x;
+          const dy = touch.clientY - touchStart.y;
+          if (dx <= -80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            event.preventDefault();
+            dismissInsight();
+          }
+        }
+        touchStart = null;
+      }, { passive: false });
+    });
+
+    const glanceSelect = document.querySelector("#glance-select");
+    const personaSelect = document.querySelector("#persona-select");
+    const onboardingSelect = document.querySelector("#onboarding-select");
+    const onboardingLaunch = document.querySelector("#onboarding-launch");
+    const glanceToggle = document.querySelector("#glance-toggle");
+    const glanceContent = document.querySelector("#glance-content");
+    const glanceSummary = document.querySelector("#glance-summary-content");
+    const glanceView = document.querySelector("#glance-view");
+    const glanceOverview = document.querySelector("#glance-overview");
+    const glanceSampleNote = document.querySelector("#glance-sample-note");
+    const pfmState = {
+      view: "overview", period: "month", trendMonth: 0, days: 14,
+      chartSelection: "", insight: 0, opportunity: 0, category: "", detail: ""
+    };
+    const pfmMonth = (offset) => new Date(sampleNow.getFullYear(), sampleNow.getMonth() + offset, 1);
+    const pfmMonthLabel = (offset) => new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(pfmMonth(offset));
+    const pfmCurrency = (cents) => paymentCurrencyFormatter.format(cents / 100);
+    const pfmSum = (entries) => entries.reduce((sum, entry) => sum + entry.cents, 0);
+    const pfmSameMonth = (date, offset) => date.getFullYear() === pfmMonth(offset).getFullYear() && date.getMonth() === pfmMonth(offset).getMonth();
+    const pfmMockEntries = [-2, -1, 0].flatMap((offset) => {
+      const date = pfmMonth(offset);
+      return [
+        { name: "Sample income", category: "Income", direction: "in", cents: 300000, date },
+        { name: "Sample housing", category: "Housing", direction: "out", cents: 90000, recurring: true, date },
+        { name: "StreamFlix", category: "Subscriptions", direction: "out", cents: offset === 0 ? 1899 : 1499, recurring: true, date },
+        { name: "CloudBox", category: "Subscriptions", direction: "out", cents: 1200, recurring: true, date },
+        ...(offset === -2 ? [{ name: "Sample home repair", category: "Other", direction: "out", cents: 50000, date }] : []),
+        ...(offset === 0 ? [
+          { name: "Drive Plus", category: "Subscriptions", direction: "out", cents: 1200, recurring: true, date },
+          { name: "Sample market", category: "Other", direction: "out", cents: 2599, date },
+          { name: "Sample market", category: "Other", direction: "out", cents: 2599, date }
+        ] : [])
+      ];
+    });
+    const pfmPaymentEntries = paymentRecords.filter((payment) => payment.status !== "scheduled").map((payment) => ({
+      name: payment.recipient,
+      category: payment.type === "Transfers" ? "Transfers" : payment.type === "Bill Pay" || payment.type === "CheckFree Next" ? "Utilities" : "Other",
+      direction: "out",
+      cents: payment.cents,
+      date: paymentActivityDate(payment),
+      status: paymentStatus(payment)
+    }));
+    const pfmData = {
+      entries: [...pfmMockEntries, ...pfmPaymentEntries],
+      scheduled: paymentRecords.filter((payment) => payment.status === "scheduled"),
+      availableCents: 180000,
+      budgetCents: 150000
+    };
+    const pfmEntries = (offset, direction) => pfmData.entries.filter((entry) =>
+      pfmSameMonth(entry.date, offset) && (!direction || entry.direction === direction)
+    );
+    const pfmOutgoing = (offset) => pfmEntries(offset, "out");
+    const pfmRecurring = (offset) => pfmOutgoing(offset).filter((entry) => entry.recurring);
+    const pfmCurrent = () => pfmOutgoing(0);
+    const pfmPrevious = () => pfmOutgoing(-1);
+    const pfmScheduled = () => upcomingPayments(pfmData.scheduled, new Date(), pfmState.days);
+    const pfmProjected = () => pfmData.availableCents - pfmSum(pfmScheduled());
+
+    function pfmElement(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function pfmButton(label, action, selected) {
+      const button = pfmElement("button", label);
+      button.type = "button";
+      button.dataset.pfmFocus = label;
+      if (selected !== undefined) button.setAttribute("aria-pressed", String(selected));
+      button.addEventListener("click", () => {
+        const previousView = pfmState.view;
+        action();
+        if (previousView !== pfmState.view) setGlanceExpanded(false);
+        renderPfmView();
+        const replacement = [...glanceView.querySelectorAll("[data-pfm-focus]")].find((item) => item.dataset.pfmFocus === label);
+        (glanceContent.hidden ? glanceToggle : replacement || glanceView.querySelector("h3"))?.focus({ preventScroll: true });
+      });
+      return button;
+    }
+
+    function pfmOptions(options) {
+      const container = pfmElement("div", undefined, "glance-options");
+      options.forEach(([label, action, selected]) => container.append(pfmButton(label, action, selected)));
+      return container;
+    }
+
+    function pfmMetrics(values) {
+      const list = pfmElement("dl", undefined, "glance-metrics");
+      values.forEach(([label, value]) => {
+        const item = pfmElement("div");
+        item.append(pfmElement("dt", label), pfmElement("dd", value));
+        list.append(item);
+      });
+      return list;
+    }
+
+    function pfmBarChart(rows, selection, onSelect, compact = false) {
+      const chart = pfmElement("div", undefined, "glance-chart");
+      if (compact) chart.classList.add("is-category-chart");
+      const max = Math.max(1, ...rows.map((row) => row.cents));
+      rows.forEach((row) => {
+        const button = pfmButton(row.label, () => onSelect(row.label), selection === row.label);
+        button.className = "glance-bar";
+        button.dataset.kind = row.kind || "";
+        button.setAttribute("aria-label", `${row.label}: ${pfmCurrency(row.cents)}`);
+        const track = pfmElement("span", undefined, "glance-bar-track");
+        const fill = pfmElement("span", undefined, "glance-bar-fill");
+        fill.style.width = `${Math.max(0, row.cents / max * 100)}%`;
+        track.append(fill);
+        button.replaceChildren(pfmElement("span", row.label), pfmElement("span", pfmCurrency(row.cents)), track);
+        chart.append(button);
+      });
+      return chart;
+    }
+
+    function pfmList(entries) {
+      const list = pfmElement("ul");
+      if (!entries.length) list.append(pfmElement("li", "No sample entries for this period."));
+      entries.forEach((entry) => {
+        const status = entry.scheduledAt ? paymentStatus(entry) : entry.status;
+        list.append(pfmElement("li", `${entry.name || entry.recipient} · ${pfmCurrency(entry.cents)} · ${paymentDateFormatter.format(entry.date || entry.scheduledAt)}${status ? ` · ${status}` : ""}`));
+      });
+      return list;
+    }
+
+    function pfmDetail(title, entries, note) {
+      const detail = pfmElement("div", undefined, "glance-detail");
+      detail.append(pfmElement("h4", title));
+      if (note) detail.append(pfmElement("p", note));
+      if (entries) detail.append(pfmList(entries));
+      glanceView.append(detail);
+    }
+
+    function pfmDifference(current, previous) {
+      const diff = current - previous;
+      const direction = diff > 0 ? "more" : diff < 0 ? "less" : "the same";
+      const percent = previous ? `${Math.abs(diff / previous * 100).toFixed(1)}%` : "no previous total";
+      return diff === 0 ? "No change from the previous month." : `${pfmCurrency(Math.abs(diff))} ${direction} than the previous month (${percent}).`;
+    }
+
+    function pfmTrend(current, previous) {
+      const difference = current - previous;
+      const message = pfmElement("p", undefined, "glance-insight glance-trend");
+      message.dataset.direction = difference > 0 ? "up" : difference < 0 ? "down" : "same";
+      if (!difference) {
+        message.textContent = pfmDifference(current, previous);
+      } else {
+        const amount = pfmCurrency(Math.abs(difference));
+        message.append(pfmElement("strong", amount), document.createTextNode(pfmDifference(current, previous).slice(amount.length)));
+      }
+      return message;
+    }
+
+    function setGlanceExpanded(expanded) {
+      glanceContent.hidden = !expanded;
+      glanceToggle.setAttribute("aria-expanded", String(expanded));
+    }
+
+    function pfmSummaryRows(entries) {
+      const months = new Map();
+      entries.forEach((entry) => {
+        const date = entry.date || entry.scheduledAt;
+        const month = new Date(date.getFullYear(), date.getMonth(), 1).getTime();
+        months.set(month, (months.get(month) || 0) + entry.cents);
+      });
+      return [...months].sort((a, b) => a[0] - b[0]).slice(-3).map(([time, value]) => ({
+        label: new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(new Date(time)),
+        value,
+        text: pfmCurrency(value)
+      }));
+    }
+
+    function renderGlanceSummary(summary) {
+      glanceSummary.replaceChildren(
+        pfmElement("span", summary.title, "glance-toggle-title"),
+        pfmElement("strong", summary.metric, "glance-toggle-metric")
+      );
+      if (summary.note) glanceSummary.append(pfmElement("span", summary.note, "glance-toggle-note"));
+      if (summary.rows.length) {
+        const chart = pfmElement("span", undefined, "glance-summary-chart");
+        const max = Math.max(1, ...summary.rows.map((row) => row.value));
+        summary.rows.forEach((row) => {
+          const item = pfmElement("span", undefined, "glance-summary-row");
+          const track = pfmElement("span", undefined, "glance-summary-track");
+          track.setAttribute("aria-hidden", "true");
+          const fill = pfmElement("span", undefined, "glance-summary-fill");
+          fill.style.width = `${Math.max(0, row.value) / max * 100}%`;
+          track.append(fill);
+          item.append(pfmElement("span", row.label), track, pfmElement("span", row.text));
+          chart.append(item);
+        });
+        glanceSummary.append(chart);
+      }
+    }
+
+    function renderPfmView() {
+      const view = pfmState.view;
+      glanceSelect.value = view;
+      glanceOverview.hidden = view !== "overview";
+      glanceView.hidden = view === "overview";
+      glanceSampleNote.hidden = view === "overview";
+      glanceView.replaceChildren();
+      if (view === "overview") {
+        renderGlanceSummary({
+          title: "Spending overview · May 2025",
+          metric: "$2,486.40 paid",
+          note: "Fictional historical snapshot · +$138 vs. April",
+          rows: [
+            { label: "Bills", value: 66.4, text: "66.4%" },
+            { label: "Subscriptions", value: 6, text: "6%" },
+            { label: "Transfers", value: 25.7, text: "25.7%" },
+            { label: "Other", value: 1.9, text: "1.9%" }
+          ]
+        });
+        return;
+      }
+      const headings = {
+        cashflow: "Money in vs. money out", trends: "Monthly payment trends",
+        upcoming: "Upcoming payments & cash flow", insights: "AI insights",
+        recurring: "Recurring payments", subscriptions: "Subscriptions",
+        spending: "Spending & budget", opportunities: "Financial opportunities"
+      };
+      const heading = pfmElement("h3", headings[view]);
+      heading.tabIndex = -1;
+      glanceView.append(heading);
+      let summary;
+
+      if (view === "cashflow") {
+        const offsets = pfmState.period === "month" ? [0] : pfmState.period === "last" ? [-1] : [-2, -1, 0];
+        const entries = offsets.flatMap((offset) => pfmEntries(offset));
+        const incoming = pfmSum(entries.filter((entry) => entry.direction === "in"));
+        const outgoing = pfmSum(entries.filter((entry) => entry.direction === "out"));
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(incoming - outgoing)} net`,
+          note: `Fictional sample · ${pfmState.period === "month" ? "This month" : pfmState.period === "last" ? "Last month" : "Last 3 months"}`,
+          rows: [{ label: "Money in", value: incoming, text: pfmCurrency(incoming) }, { label: "Money out", value: outgoing, text: pfmCurrency(outgoing) }]
+        };
+        glanceView.append(
+          pfmOptions([
+            ["This month", () => { pfmState.period = "month"; pfmState.detail = ""; }, pfmState.period === "month"],
+            ["Last month", () => { pfmState.period = "last"; pfmState.detail = ""; }, pfmState.period === "last"],
+            ["Last 3 months", () => { pfmState.period = "three"; pfmState.detail = ""; }, pfmState.period === "three"]
+          ]),
+          pfmBarChart([{ label: "Money in", cents: incoming, kind: "in" }, { label: "Money out", cents: outgoing, kind: "out" }], pfmState.chartSelection, (label) => { pfmState.chartSelection = label; }),
+          pfmMetrics([["Money in", pfmCurrency(incoming)], ["Money out", pfmCurrency(outgoing)], ["Net", pfmCurrency(incoming - outgoing)]]),
+          pfmElement("p", "Money out includes sent and completed payments."),
+          pfmOptions([["Explore cash flow", () => { pfmState.detail = "cashflow"; }]])
+        );
+        if (pfmState.chartSelection) {
+          const amount = pfmState.chartSelection === "Money in" ? incoming : outgoing;
+          glanceView.append(pfmElement("p", `${pfmState.chartSelection}: ${pfmCurrency(amount)}.`));
+        }
+        if (pfmState.detail === "cashflow") pfmDetail("Cash flow entries", entries);
+      } else if (view === "trends") {
+        const rows = [-2, -1, 0].map((offset) => ({ label: pfmMonthLabel(offset), cents: pfmSum(pfmOutgoing(offset)), offset }));
+        const current = pfmSum(pfmCurrent());
+        const previous = pfmSum(pfmPrevious());
+        const chosen = rows.find((row) => row.offset === pfmState.trendMonth);
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(chosen.cents)} paid or sent`,
+          note: `Fictional sample · ${chosen.label}`,
+          rows: rows.map((row) => ({ label: row.label, value: row.cents, text: pfmCurrency(row.cents) }))
+        };
+        glanceView.append(
+          pfmBarChart(rows, chosen.label, (label) => { pfmState.trendMonth = rows.find((row) => row.label === label).offset; }),
+          pfmMetrics([["This month", pfmCurrency(current)], ["Last month", pfmCurrency(previous)]]),
+          pfmTrend(current, previous),
+          pfmElement("p", `${chosen.label}: ${pfmCurrency(chosen.cents)} paid or sent.`),
+          pfmOptions([["See what changed", () => { pfmState.detail = "changes"; }]])
+        );
+        if (pfmState.detail === "changes") {
+          const categories = [...new Set([...pfmCurrent(), ...pfmPrevious()].map((entry) => entry.category))];
+          const detail = pfmElement("div", undefined, "glance-detail");
+          detail.append(pfmElement("h4", "Category changes"));
+          const list = pfmElement("ul");
+          categories.forEach((category) => {
+            const now = pfmSum(pfmCurrent().filter((entry) => entry.category === category));
+            const before = pfmSum(pfmPrevious().filter((entry) => entry.category === category));
+            list.append(pfmElement("li", `${category}: ${pfmCurrency(now)} vs. ${pfmCurrency(before)}.`));
+          });
+          detail.append(list);
+          glanceView.append(detail);
+        }
+      } else if (view === "upcoming") {
+        const scheduled = pfmScheduled();
+        const total = pfmSum(scheduled);
+        const projection = pfmProjected();
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(total)} scheduled`,
+          note: `Fictional sample · Next ${pfmState.days} days`,
+          rows: [{ label: "Scheduled", value: total, text: pfmCurrency(total) }, { label: "Sample balance", value: pfmData.availableCents, text: pfmCurrency(pfmData.availableCents) }]
+        };
+        glanceView.append(
+          pfmOptions([7, 14, 30].map((days) => [`Next ${days} days`, () => { pfmState.days = days; pfmState.detail = ""; }, pfmState.days === days])),
+          pfmMetrics([["Scheduled", pfmCurrency(total)], ["Sample balance", pfmCurrency(pfmData.availableCents)], ["Estimated after", pfmCurrency(projection)]]),
+          pfmElement("p", "Estimate only: assumes no additional income or spending. No live AI analysis.")
+        );
+        glanceView.append(pfmOptions([
+          ["Review upcoming payments", () => { pfmState.detail = "upcoming"; }],
+          ["View cash flow", () => { pfmState.view = "cashflow"; pfmState.detail = ""; }],
+          ["Manage scheduled payments", () => { pfmState.detail = "manage"; }]
+        ]));
+        if (pfmState.detail === "upcoming") {
+          let balance = pfmData.availableCents;
+          const detail = pfmElement("div", undefined, "glance-detail");
+          const timeline = pfmElement("ul");
+          scheduled.forEach((payment) => {
+            balance -= payment.cents;
+            timeline.append(pfmElement("li", `${paymentDateFormatter.format(payment.scheduledAt)} · ${payment.recipient} · ${pfmCurrency(payment.cents)}${balance < 0 ? ` · estimated shortfall ${pfmCurrency(-balance)}` : ""}`));
+          });
+          if (!scheduled.length) timeline.append(pfmElement("li", "No sample payments scheduled in this period."));
+          detail.append(pfmElement("h4", "Scheduled payment details"), timeline);
+          glanceView.append(detail);
+        }
+        if (pfmState.detail === "manage") pfmDetail("Managing scheduled payments", scheduled, "Changes are not available in this prototype. No payment or account was changed.");
+      } else if (view === "insights") {
+        const recurring = pfmRecurring(0);
+        const previousRecurring = pfmRecurring(-1);
+        const utilities = pfmCurrent().filter((entry) => entry.category === "Utilities");
+        const priorUtilities = pfmPrevious().filter((entry) => entry.category === "Utilities");
+        const earlierOutgoing = pfmOutgoing(-2);
+        const facts = [
+          { title: "Utility activity", text: pfmDifference(pfmSum(utilities), pfmSum(priorUtilities)), entries: [...utilities, ...priorUtilities] },
+          { title: "Recurring payment changes", text: pfmDifference(pfmSum(recurring), pfmSum(previousRecurring)), entries: [...recurring, ...previousRecurring] },
+          { title: "Payment pattern", text: "The sample StreamFlix payments appear on the first day of each sample month.", entries: pfmData.entries.filter((entry) => entry.name === "StreamFlix") },
+          { title: "Upcoming cash flow", text: `After the next ${pfmState.days} days of scheduled payments, the sample estimated balance is ${pfmCurrency(pfmProjected())}.`, entries: pfmScheduled() },
+          { title: "Earlier payment trend", text: `Last month: ${pfmDifference(pfmSum(pfmPrevious()), pfmSum(earlierOutgoing))}`, entries: [...pfmPrevious(), ...earlierOutgoing] }
+        ];
+        const fact = facts[pfmState.insight];
+        summary = { title: `AI concept · ${fact.title}`, metric: fact.text, note: "Fictional sample · Not live analysis", rows: pfmSummaryRows(fact.entries) };
+        glanceView.append(
+          pfmElement("p", "AI concept · Deterministic sample, not live analysis."),
+          pfmElement("h4", fact.title), pfmElement("p", fact.text, "glance-insight"),
+          pfmOptions([
+            ["View supporting data", () => { pfmState.detail = "insight"; }],
+            ["Next insight", () => { pfmState.insight = (pfmState.insight + 1) % facts.length; pfmState.detail = ""; }]
+          ])
+        );
+        if (pfmState.detail === "insight") pfmDetail("Supporting sample entries", fact.entries);
+      } else if (view === "recurring") {
+        const current = pfmRecurring(0);
+        const previous = pfmRecurring(-1);
+        const currentTotal = pfmSum(current);
+        const priorTotal = pfmSum(previous);
+        const categories = [...new Set(current.map((entry) => entry.category))];
+        const newItems = current.filter((entry) => !previous.some((item) => item.name === entry.name));
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(currentTotal)} monthly`,
+          note: "Fictional recurring payments",
+          rows: [{ label: "This month", value: currentTotal, text: pfmCurrency(currentTotal) }, { label: "Last month", value: priorTotal, text: pfmCurrency(priorTotal) }]
+        };
+        glanceView.append(
+          pfmMetrics([["Recurring payments", String(current.length)], ["Monthly amount", pfmCurrency(currentTotal)], ["Last month", pfmCurrency(priorTotal)]]),
+          pfmBarChart(categories.map((category) => ({ label: category, cents: pfmSum(current.filter((entry) => entry.category === category)) })), pfmState.category, (label) => { pfmState.category = label; pfmState.detail = "recurring-category"; }, true),
+          pfmElement("p", `AI concept: ${pfmDifference(currentTotal, priorTotal)} ${newItems.length} newly detected sample ${newItems.length === 1 ? "payment" : "payments"}. No cancellation is available.`, "glance-insight"),
+          pfmOptions([
+            ["Review recurring payments", () => { pfmState.detail = "recurring"; }],
+            ["See changes", () => { pfmState.detail = "recurring-changes"; }],
+            ["Explore savings opportunities", () => { pfmState.view = "opportunities"; pfmState.opportunity = 1; pfmState.detail = ""; }]
+          ])
+        );
+        if (pfmState.detail === "recurring") pfmDetail("Recurring sample payments", current);
+        if (pfmState.detail === "recurring-category") pfmDetail(pfmState.category, current.filter((entry) => entry.category === pfmState.category));
+        if (pfmState.detail === "recurring-changes") pfmDetail("This month and last month", [...current, ...previous], "CloudBox and Drive Plus may overlap; review the services before making a decision.");
+      } else if (view === "subscriptions") {
+        const current = pfmRecurring(0).filter((entry) => entry.category === "Subscriptions");
+        const previous = pfmRecurring(-1).filter((entry) => entry.category === "Subscriptions");
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(pfmSum(current))} monthly`,
+          note: `${current.length} fictional subscriptions`,
+          rows: current.map((entry) => ({ label: entry.name, value: entry.cents, text: pfmCurrency(entry.cents) }))
+        };
+        glanceView.append(
+          pfmMetrics([["Monthly total", pfmCurrency(pfmSum(current))], ["Subscriptions", String(current.length)]]),
+          pfmBarChart(current.map((entry) => ({ label: entry.name, cents: entry.cents })), pfmState.category, (label) => { pfmState.category = label; pfmState.detail = "subscription"; }),
+          pfmElement("p", pfmDifference(pfmSum(current), pfmSum(previous))),
+          pfmOptions([["Review subscriptions", () => { pfmState.detail = "subscriptions"; }]])
+        );
+        if (pfmState.detail === "subscriptions") pfmDetail("Sample subscriptions", current);
+        if (pfmState.detail === "subscription") pfmDetail(pfmState.category, current.filter((entry) => entry.name === pfmState.category));
+      } else if (view === "spending") {
+        const current = pfmCurrent();
+        const categories = ["Housing", "Utilities", "Subscriptions", "Transfers", "Other"];
+        const total = pfmSum(current);
+        summary = {
+          title: headings[view], metric: `${pfmCurrency(total)} spent`,
+          note: "Fictional sample · This month",
+          rows: [{ label: "Spent", value: total, text: pfmCurrency(total) }, { label: "Sample budget", value: pfmData.budgetCents, text: pfmCurrency(pfmData.budgetCents) }]
+        };
+        const progress = pfmElement("progress", undefined, "glance-budget");
+        progress.max = pfmData.budgetCents;
+        progress.value = Math.min(total, pfmData.budgetCents);
+        progress.setAttribute("aria-label", `Sample budget: ${pfmCurrency(total)} spent of ${pfmCurrency(pfmData.budgetCents)}`);
+        glanceView.append(
+          pfmBarChart(categories.map((category) => ({ label: category, cents: pfmSum(current.filter((entry) => entry.category === category)) })), pfmState.category, (label) => { pfmState.category = label; pfmState.detail = "category"; }, true),
+          pfmMetrics([["This month", pfmCurrency(total)], ["Sample budget", pfmCurrency(pfmData.budgetCents)], ["Remaining", pfmCurrency(pfmData.budgetCents - total)]]),
+          progress, pfmElement("p", `${(total / pfmData.budgetCents * 100).toFixed(0)}% of the sample budget used.`),
+          pfmElement("p", `Illustrative budget. AI concept: Utilities account for ${total ? (pfmSum(current.filter((entry) => entry.category === "Utilities")) / total * 100).toFixed(1) : "0.0"}% of sample outgoing payments.`, "glance-insight"),
+          pfmOptions([
+            ["Explore spending", () => { pfmState.detail = "spending"; }],
+            ["Review budget", () => { pfmState.detail = "budget"; }],
+            ["View category transactions", () => { pfmState.category ||= "Housing"; pfmState.detail = "category"; }]
+          ])
+        );
+        if (pfmState.detail === "spending") pfmDetail("All sample outgoing payments", current);
+        if (pfmState.detail === "budget") pfmDetail("Sample budget", current, `Illustrative monthly target: ${pfmCurrency(pfmData.budgetCents)}. No budget settings can be changed here.`);
+        if (pfmState.detail === "category") {
+          const entries = current.filter((entry) => entry.category === pfmState.category);
+          const last = pfmPrevious().filter((entry) => entry.category === pfmState.category);
+          pfmDetail(`${pfmState.category} transactions`, entries, `${pfmCurrency(pfmSum(entries))} this month; ${pfmDifference(pfmSum(entries), pfmSum(last))}`);
+        }
+      } else if (view === "opportunities") {
+        const scheduled = pfmScheduled();
+        const duplicateEntries = pfmCurrent().filter((entry) => entry.name === "Sample market");
+        const subscriptions = pfmRecurring(0).filter((entry) => entry.name === "CloudBox" || entry.name === "Drive Plus");
+        const examples = [
+          { title: "Review payment timing", metric: `Estimated balance after scheduled payments: ${pfmCurrency(pfmProjected())}.`, explanation: "The estimate subtracts the displayed scheduled payments from the sample available balance without adding income.", entries: scheduled },
+          { title: "Review potential savings", metric: `${pfmCurrency(pfmSum(subscriptions))} per month across two sample services.`, explanation: "CloudBox and Drive Plus may overlap. Savings depend on reviewing the services; nothing is canceled.", entries: subscriptions },
+          { title: "Check possible duplicate payments", metric: `${duplicateEntries.length} matching sample transactions of ${pfmCurrency(duplicateEntries[0].cents)}.`, explanation: "Matching amounts and dates do not prove a duplicate. Review both transactions.", entries: duplicateEntries },
+          { title: "Review funding account", metric: `Sample available balance: ${pfmCurrency(pfmData.availableCents)}.`, explanation: "This illustrative account is used for the projection. No funding account can be changed here.", entries: scheduled },
+          { title: "Review payment habits", metric: `Last month: ${pfmDifference(pfmSum(pfmPrevious()), pfmSum(pfmOutgoing(-2)))}`, explanation: "Compare sample outgoing payments before deciding whether a change is useful.", entries: [...pfmPrevious(), ...pfmOutgoing(-2)] }
+        ];
+        const opportunity = examples[pfmState.opportunity];
+        summary = { title: opportunity.title, metric: opportunity.metric, note: "Fictional recommendation · No automatic changes", rows: pfmSummaryRows(opportunity.entries) };
+        glanceView.append(
+          pfmElement("p", "Future-state recommendation · Fictional data; no automatic changes."),
+          pfmElement("h4", opportunity.title), pfmElement("p", opportunity.metric, "glance-insight"),
+          pfmOptions([
+            ["Review recommendation", () => { pfmState.detail = "opportunity"; }],
+            ["Next opportunity", () => { pfmState.opportunity = (pfmState.opportunity + 1) % examples.length; pfmState.detail = ""; }]
+          ])
+        );
+        if (pfmState.detail === "opportunity") pfmDetail("Why this may matter", opportunity.entries, opportunity.explanation);
+      }
+      renderGlanceSummary(summary);
+    }
+
+    glanceToggle.addEventListener("click", () => setGlanceExpanded(glanceContent.hidden));
+    glanceSelect.addEventListener("change", () => {
+      pfmState.view = glanceSelect.value;
+      pfmState.detail = "";
+      pfmState.chartSelection = "";
+      pfmState.category = "";
+      setGlanceExpanded(false);
+      renderPfmView();
+    });
+    renderPfmView();
+
+    let glanceReturnPosition = null;
+    document.querySelector("#glance-content .savings-cta").addEventListener("click", () => {
+      glanceReturnPosition = document.body.dataset.presentation === "demo"
+        ? document.querySelector(".app").scrollTop : window.scrollY;
+    });
+    window.addEventListener("hashchange", () => {
+      if (glanceReturnPosition === null) return;
+      if (window.location.hash === "#payments") {
+        const position = glanceReturnPosition;
+        glanceReturnPosition = null;
+        requestAnimationFrame(() => {
+          if (window.location.hash !== "#payments") return;
+          if (document.body.dataset.presentation === "demo") {
+            document.querySelector(".app").scrollTop = position;
+          } else {
+            window.scrollTo(0, position);
+          }
+          glanceToggle.focus({ preventScroll: true });
+        });
+      } else if (window.location.hash !== "#home" && window.location.hash !== "#savings-title") {
+        glanceReturnPosition = null;
+      }
+    });
+
+    const actionSamples = [
+      {
+        kind: "immediate",
+        category: "transaction",
+        name: "Metro Electric",
+        amount: "$186.40",
+        scheduledDate: "December 20",
+        detail: "This bill needs payment. AI suggests December 20, after payday.",
+        compactDetail: "This bill needs payment.",
+        action: "Review suggestion"
+      },
+      { category: "transaction", name: "Westside Utilities", detail: "Payment needs an updated account number.", compactDetail: "Update account number.", action: "Review" },
+      { category: "transaction", overdue: true, name: "Cedar Mobile", detail: "Payment failed. Your bill is overdue.", compactDetail: "Payment failed; bill overdue.", action: "Review" },
+      { category: "transaction", name: "River Apartments", detail: "Payment needs a funding account.", compactDetail: "Choose a funding account.", action: "Review" },
+      { category: "transaction", name: "Pine Insurance", detail: "Payment requires your approval.", compactDetail: "Approval needed.", action: "Review" },
+      { category: "transaction", name: "Valley Internet", detail: "Payment needs an updated account number.", compactDetail: "Update account number.", action: "Review" },
+      { category: "transaction", name: "Elm Services", detail: "Payment failed. Update your payment method.", compactDetail: "Update payment method.", action: "Review" },
+      { category: "transaction", name: "Brook Gas", detail: "Payment requires your approval.", compactDetail: "Approval needed.", action: "Review" },
+      { category: "risk", name: "Account security", detail: "Review an unrecognized sign-in.", compactDetail: "Unrecognized sign-in.", action: "Review" },
+      { category: "profile", name: "Profile information", detail: "Update your contact information.", compactDetail: "Update contact information.", action: "Review" }
+    ];
+    const personaScenarios = {
+      explorer: { actions: [9], education: "getting-started", glance: "overview", onboarding: "tour" },
+      regular: { actions: [0, 1], education: "features", glance: "trends", onboarding: "changed" },
+      power: { actions: [8, 2, 1, 3, 4], education: "features", glance: "cashflow", onboarding: "skip" }
+    };
+    const actionSection = document.querySelector("#action-section");
+    const actionList = document.querySelector("#action-list");
+    const actionMore = document.querySelector("#action-more");
+    const actionsViewAll = document.querySelector("#actions-view-all");
+    const actionsViewAllCount = document.querySelector("#actions-view-all-count");
+    const actionCount = document.querySelector("#action-count");
+    const actionQuickSelect = document.querySelector("#action-quick-select");
+    const actionQuickCustom = actionQuickSelect.querySelector('[value="custom"]');
+    let activeActions = actionSamples.slice(0, 2);
+    let allActionsVisible = false;
+    let activeStackIndex = 0;
+
+    function actionPriority(item) {
+      if (item.category === "risk") return 0;
+      if (item.category === "transaction" && item.overdue) return 1;
+      if (item.category === "profile") return 2;
+      return 3;
+    }
+
+    function selectStackAction(index, focusCard = false) {
+      const cards = [...actionList.querySelectorAll(".action-card")];
+      const order = cards.map((_, offset) => (index + offset) % cards.length);
+      activeStackIndex = index;
+      cards.forEach((card, cardIndex) => {
+        const depth = order.indexOf(cardIndex);
+        const active = depth === 0;
+        card.classList.toggle("is-active", active);
+        card.style.setProperty("--stack-offset", `${depth * 12}px`);
+        card.style.setProperty("--stack-layer", String(cards.length - depth));
+        const select = card.querySelector(".action-stack-select");
+        select.hidden = active;
+      });
+      if (focusCard) {
+        cards[index].querySelector(".immediate-copy strong, .action-copy strong").focus({ preventScroll: true });
+      }
+    }
+
+    function renderActions(items, showAll = false) {
+      items = [...items].sort((a, b) => actionPriority(a) - actionPriority(b));
+      const count = items.length;
+      const preview = count >= 6 && !showAll;
+      const layered = count >= 3 && count <= 5 && !showAll;
+      const split = !showAll && (count === 2 || preview);
+      actionSection.hidden = count === 0;
+      actionSection.dataset.layout = showAll ? "all" : count === 1 ? "single" : split ? "split" : "layered";
+      actionList.classList.toggle("is-split", split);
+      actionList.classList.toggle("is-layered", layered);
+      actionList.style.setProperty("--stack-space", layered ? `${(count - 1) * 12}px` : "0px");
+      actionList.replaceChildren();
+
+      function addStackSelector(card, item, index) {
+        if (!layered) return;
+        const select = document.createElement("button");
+        select.className = "action-stack-select";
+        select.type = "button";
+        select.setAttribute("aria-label", `Show action ${index + 1} of ${count}: ${item.name}`);
+        select.addEventListener("click", () => selectStackAction(index, true));
+        card.append(select);
+      }
+
+      function addDismiss(card, item) {
+        if (item.category === "risk") return;
+        card.classList.add("is-dismissible");
+        const dismiss = document.createElement("button");
+        dismiss.className = "action-dismiss";
+        dismiss.type = "button";
+        dismiss.textContent = "×";
+        dismiss.setAttribute("aria-label", `Dismiss ${item.name}`);
+        dismiss.addEventListener("click", () => {
+          activeActions = activeActions.filter((action) => action !== item);
+          if (!activeActions.length) allActionsVisible = false;
+          renderActions(activeActions, allActionsVisible);
+          if (activeActions.length) {
+            actionsViewAll.focus({ preventScroll: true });
+          } else {
+            document.querySelector("#recipient-search").focus({ preventScroll: true });
+          }
+        });
+        card.append(dismiss);
+      }
+
+      (preview ? items.slice(0, 2) : items).forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "action-card";
+        card.dataset.urgency = item.kind === "immediate" || item.category === "risk" || item.overdue ? "immediate" : "attention";
+        card.dataset.category = item.category;
+        if (item.kind === "immediate" && (count === 1 || layered || showAll)) {
+          card.classList.add("immediate-action-card");
+
+          const kicker = document.createElement("p");
+          kicker.className = "immediate-kicker";
+          kicker.textContent = "Immediate action required";
+
+          const cardTop = document.createElement("div");
+          cardTop.className = "immediate-card-top";
+          const insightLabel = document.createElement("strong");
+          insightLabel.textContent = "AI Insights";
+          cardTop.append(insightLabel);
+
+          const summary = document.createElement("div");
+          summary.className = "immediate-summary";
+          const icon = document.createElement("span");
+          icon.className = "immediate-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="m12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z"/></svg>';
+
+          const copy = document.createElement("div");
+          copy.className = "immediate-copy";
+          const title = document.createElement("strong");
+          title.textContent = `Pay ${item.name} ${item.amount}`;
+          if (layered) {
+            title.tabIndex = -1;
+          }
+          const description = document.createElement("span");
+          description.textContent = item.detail;
+          copy.append(title, description);
+          summary.append(icon, copy);
+
+          const actions = document.createElement("div");
+          actions.className = "immediate-actions";
+          const reviewButton = document.createElement("button");
+          reviewButton.className = "review-suggestion";
+          reviewButton.type = "button";
+          reviewButton.textContent = "Review suggestion";
+          const changeButton = document.createElement("button");
+          changeButton.type = "button";
+          changeButton.textContent = "Change";
+          actions.append(reviewButton, changeButton);
+
+          const feedback = document.createElement("p");
+          feedback.className = "immediate-feedback";
+          feedback.setAttribute("role", "status");
+          feedback.setAttribute("aria-live", "polite");
+          feedback.hidden = true;
+
+          const scheduleForm = document.createElement("form");
+          scheduleForm.className = "immediate-schedule";
+          scheduleForm.hidden = true;
+          const dateLabel = document.createElement("label");
+          dateLabel.textContent = "Pay on";
+          const dateSelect = document.createElement("select");
+          dateSelect.setAttribute("aria-label", "Suggested payment date");
+          ["December 20", "December 22", "December 27"].forEach((date) => {
+            const option = document.createElement("option");
+            option.value = date;
+            option.textContent = date;
+            option.selected = date === item.scheduledDate;
+            dateSelect.append(option);
+          });
+          const saveDate = document.createElement("button");
+          saveDate.type = "submit";
+          saveDate.textContent = "Update";
+          dateLabel.append(dateSelect);
+          scheduleForm.append(dateLabel, saveDate);
+
+          reviewButton.addEventListener("click", () => {
+            feedback.textContent = `Sample suggestion: pay ${item.amount} to ${item.name} on ${item.scheduledDate}, after payday. No payment has been scheduled.`;
+            feedback.hidden = false;
+          });
+          changeButton.addEventListener("click", () => {
+            scheduleForm.hidden = !scheduleForm.hidden;
+            if (!scheduleForm.hidden) {
+              dateSelect.focus();
+            }
+          });
+          scheduleForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            item.scheduledDate = dateSelect.value;
+            item.detail = `This bill needs payment. AI suggests ${item.scheduledDate}, after payday.`;
+                description.textContent = item.detail;
+            feedback.textContent = `Sample suggestion updated to ${item.scheduledDate}. No payment has been scheduled.`;
+            feedback.hidden = false;
+            scheduleForm.hidden = true;
+          });
+
+          card.append(kicker, cardTop, summary, actions, feedback, scheduleForm);
+          addDismiss(card, item);
+          addStackSelector(card, item, index);
+          actionList.append(card);
+          return;
+        }
+
+        const copy = document.createElement("div");
+        copy.className = "action-copy";
+        const urgency = document.createElement("p");
+        urgency.className = "action-urgency";
+        urgency.textContent = item.category === "risk" ? "Security action required" : item.overdue ? "Overdue" : item.kind === "immediate" ? "Immediate action required" : "Action required";
+        copy.append(urgency);
+        const title = document.createElement("strong");
+        title.textContent = item.kind === "immediate"
+          ? `Pay ${item.name} ${item.amount}`
+          : item.name;
+        if (layered) {
+          title.tabIndex = -1;
+        }
+        const description = document.createElement("span");
+        description.textContent = split ? item.compactDetail : item.detail;
+        const feedback = document.createElement("p");
+        feedback.className = "action-feedback";
+        feedback.setAttribute("role", "status");
+        feedback.hidden = true;
+        copy.append(title, description, feedback);
+        const link = document.createElement("a");
+        link.href = "#payments";
+        link.textContent = item.action || "Review";
+        link.addEventListener("click", () => {
+          feedback.textContent = item.kind === "immediate"
+            ? `Sample suggestion: pay ${item.amount} to ${item.name} on ${item.scheduledDate}. No payment has been scheduled.`
+            : `Sample action: ${item.action || "Review"} for ${item.name}. No payment or account change was made.`;
+          feedback.hidden = false;
+        });
+        const controls = document.createElement("div");
+        controls.className = "action-card-controls";
+        controls.append(link);
+        card.append(copy, controls);
+        addDismiss(card, item);
+        addStackSelector(card, item, index);
+        actionList.append(card);
+      });
+
+      if (layered) {
+        selectStackAction(0);
+      }
+      actionMore.hidden = !showAll;
+      actionMore.textContent = showAll ? `Showing all ${count} ${count === 1 ? "action" : "actions"}.` : "";
+      actionsViewAll.textContent = showAll ? "Show fewer" : "View all";
+      actionsViewAll.setAttribute("aria-expanded", String(showAll));
+      actionsViewAllCount.hidden = !preview;
+      actionsViewAllCount.textContent = `View all ${count} actions`;
+      actionsViewAllCount.setAttribute("aria-expanded", "false");
+    }
+
+    actionCount.addEventListener("change", () => {
+      activeActions = actionSamples.slice(0, Number(actionCount.value));
+      allActionsVisible = false;
+      renderActions(activeActions);
+      const standard = ["1", "2", "5"].includes(actionCount.value);
+      actionQuickCustom.hidden = standard;
+      actionQuickCustom.textContent = `Custom (${actionCount.value} cards)`;
+      actionQuickSelect.value = standard ? actionCount.value : "custom";
+    });
+    actionQuickSelect.addEventListener("change", () => {
+      actionCount.value = actionQuickSelect.value;
+      actionCount.dispatchEvent(new Event("change"));
+    });
+    function toggleAllActions() {
+      allActionsVisible = !allActionsVisible;
+      renderActions(activeActions, allActionsVisible);
+      actionsViewAll.focus({ preventScroll: true });
+    }
+    actionsViewAll.addEventListener("click", toggleAllActions);
+    actionsViewAllCount.addEventListener("click", toggleAllActions);
+    let actionTouchStart = null;
+    actionList.addEventListener("touchstart", (event) => {
+      if (!actionList.classList.contains("is-layered") || event.touches.length !== 1) {
+        actionTouchStart = null;
+        return;
+      }
+      const touch = event.touches[0];
+      actionTouchStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    actionList.addEventListener("touchcancel", () => { actionTouchStart = null; });
+    actionList.addEventListener("touchend", (event) => {
+      if (!actionTouchStart || !actionList.classList.contains("is-layered")) return;
+      const touch = [...event.changedTouches].find((item) => item.identifier === actionTouchStart.id);
+      if (touch) {
+        const dx = touch.clientX - actionTouchStart.x;
+        const dy = touch.clientY - actionTouchStart.y;
+        if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          event.preventDefault();
+          const count = actionList.querySelectorAll(".action-card").length;
+          selectStackAction((activeStackIndex + (dx < 0 ? 1 : -1) + count) % count);
+        }
+      }
+      actionTouchStart = null;
+    }, { passive: false });
+    renderActions(activeActions);
+
+    const onboardingSteps = {
+      tour: [
+        ["Your payments, all in one place", "Pay people and businesses, request money, and manage payment activity from one familiar starting point."],
+        ["Find people and businesses faster", "Search by name, phone number, Zelle tag, biller, or account number without knowing payment rails."],
+        ["Know what needs your attention", "Take Action highlights exceptions, while Upcoming and Recent keep commitments organized."],
+        ["See more of your financial picture", "Money at a Glance connects payment activity to trends, recurring expenses, and explainable next steps."]
+      ],
+      changed: [
+        ["Your familiar payment tools are here", "Use Pay Again, search, Zelle, Bill Pay, and Activity from the Payments 360 navigation."],
+        ["A clearer view of what matters", "Take Action prioritizes exceptions, while Money at a Glance and Activity provide context when you need it."]
+      ]
+    };
+    let onboardingStep = 0;
+
+    function renderOnboarding() {
+      const mode = onboardingSelect.value;
+      const steps = onboardingSteps[mode] || [];
+      onboardingLaunch.hidden = mode === "skip";
+      if (!steps.length) return;
+      const [title, description] = steps[onboardingStep];
+      document.querySelector("#onboarding-progress").textContent = `${mode === "tour" ? "Getting started" : "What's changed"} · ${onboardingStep + 1} of ${steps.length}`;
+      document.querySelector("#onboarding-title").textContent = title;
+      document.querySelector("#onboarding-description").textContent = description;
+      document.querySelector("#onboarding-previous").disabled = onboardingStep === 0;
+      document.querySelector("#onboarding-next").textContent = onboardingStep === steps.length - 1 ? "Finish" : "Next";
+    }
+
+    function openOnboarding() {
+      if (onboardingSelect.value === "skip") return;
+      onboardingStep = 0;
+      renderOnboarding();
+      document.querySelector("#onboarding-walkthrough").hidden = false;
+      document.querySelector("#onboarding-title").focus();
+    }
+
+    function closeOnboarding() {
+      document.querySelector("#onboarding-walkthrough").hidden = true;
+      onboardingLaunch.focus({ preventScroll: true });
+    }
+
+    onboardingLaunch.addEventListener("click", openOnboarding);
+    document.querySelector("#onboarding-close").addEventListener("click", closeOnboarding);
+    document.querySelector("#onboarding-previous").addEventListener("click", () => {
+      onboardingStep = Math.max(0, onboardingStep - 1);
+      renderOnboarding();
+      document.querySelector("#onboarding-title").focus();
+    });
+    document.querySelector("#onboarding-next").addEventListener("click", () => {
+      const lastStep = onboardingStep === (onboardingSteps[onboardingSelect.value] || []).length - 1;
+      if (lastStep) {
+        closeOnboarding();
+        return;
+      }
+      onboardingStep += 1;
+      renderOnboarding();
+      document.querySelector("#onboarding-title").focus();
+    });
+    onboardingSelect.addEventListener("change", () => {
+      renderOnboarding();
+      if (onboardingSelect.value !== "skip") openOnboarding();
+    });
+
+    personaSelect.addEventListener("change", () => {
+      const scenario = personaScenarios[personaSelect.value];
+      activeActions = scenario.actions.map((index) => actionSamples[index]);
+      allActionsVisible = false;
+      activeStackIndex = 0;
+      actionCount.value = String(scenario.actions.length);
+      actionQuickCustom.hidden = true;
+      actionQuickSelect.value = [1, 2, 5].includes(scenario.actions.length.toString())
+        ? String(scenario.actions.length)
+        : "custom";
+      renderActions(activeActions);
+      educationCategory.value = scenario.education;
+      renderEducation();
+      glanceSelect.value = scenario.glance;
+      pfmState.view = scenario.glance;
+      pfmState.detail = "";
+      pfmState.chartSelection = "";
+      setGlanceExpanded(false);
+      renderPfmView();
+      onboardingSelect.value = scenario.onboarding;
+      renderOnboarding();
+    });
+    personaSelect.dispatchEvent(new Event("change"));
+
+    const payees = [
+      { name: "Maya Chen", label: "Maya", initials: "MC", key: "Maya" },
+      { name: "Metro Electric", label: "Electric", initials: "ME", key: "Electric" },
+      { name: "Oak Street Rent", label: "Oak St.", initials: "OS", key: "Oak Street" },
+      { name: "SL", label: "SL", initials: "SL", key: "SL" },
+      { name: "JR", label: "JR", initials: "JR", key: "JR" }
+    ];
+    const payeeList = document.querySelector("#payee-list");
+    const allRecipients = document.querySelector("#all-recipients");
+    payees.forEach(({ name, label, initials, key, image }) => {
+      const button = document.createElement("button");
+      button.className = "payee";
+      button.type = "button";
+      button.dataset.payee = key;
+      button.setAttribute("aria-label", name);
+      const avatar = document.createElement("span");
+      avatar.className = "payee-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      if (image) {
+        const img = document.createElement("img");
+        img.src = image;
+        img.alt = "";
+        avatar.append(img);
+      } else {
+        avatar.textContent = initials;
+      }
+      const displayName = document.createElement("span");
+      displayName.className = "payee-name";
+      displayName.textContent = label;
+      button.append(avatar, displayName);
+      payeeList.append(button);
+      const item = document.createElement("li");
+      item.textContent = name;
+      allRecipients.append(item);
+    });
+
+    const recipientsToggle = document.querySelector("#recipients-toggle");
+    const recipientsPanel = document.querySelector("#recipients-panel");
+    recipientsToggle.addEventListener("click", () => {
+      const opening = recipientsPanel.hidden;
+      recipientsPanel.hidden = !opening;
+      recipientsToggle.setAttribute("aria-expanded", String(opening));
+      recipientsToggle.textContent = opening ? "Show less" : "View all";
+    });
+
+    const presentationButtons = [...document.querySelectorAll("[data-presentation-choice]")];
+    const demoSizeControls = document.querySelector("#demo-size-controls");
+    const demoViewport = document.querySelector("#demo-viewport");
+    const previewControls = document.querySelector(".preview-controls");
+    const scenarioControls = document.querySelector("#scenario-controls");
+    const scenarioToggle = document.querySelector("#scenario-toggle");
+    const scenarioPopover = document.querySelector("#scenario-popover");
+    let toolbarHovered = false;
+    let scenarioPinned = false;
+    let scenarioDismissed = false;
+
+    function updateScenarioPopover() {
+      const visible = !scenarioControls.hidden && !scenarioDismissed &&
+        (toolbarHovered || scenarioPinned || scenarioControls.contains(document.activeElement));
+      scenarioPopover.classList.toggle("is-visible", visible);
+      scenarioPopover.inert = !visible;
+      scenarioPopover.setAttribute("aria-hidden", String(!visible));
+      scenarioToggle.setAttribute("aria-expanded", String(visible));
+    }
+
+    previewControls.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      toolbarHovered = true;
+      scenarioDismissed = false;
+      updateScenarioPopover();
+    });
+
+    previewControls.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "touch") return;
+      toolbarHovered = false;
+      scenarioDismissed = false;
+      updateScenarioPopover();
+    });
+
+    scenarioControls.addEventListener("focusin", () => {
+      scenarioDismissed = false;
+      updateScenarioPopover();
+    });
+    scenarioControls.addEventListener("focusout", () => {
+      queueMicrotask(updateScenarioPopover);
+    });
+    scenarioToggle.addEventListener("click", () => {
+      scenarioPinned = !scenarioPinned;
+      scenarioDismissed = !scenarioPinned;
+      updateScenarioPopover();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!scenarioControls.contains(event.target) && scenarioPinned) {
+        scenarioPinned = false;
+        scenarioDismissed = true;
+        updateScenarioPopover();
+      }
+    });
+    scenarioControls.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      scenarioToggle.focus();
+      scenarioPinned = false;
+      scenarioDismissed = true;
+      updateScenarioPopover();
+    });
+
+    presentationButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const presentation = button.dataset.presentationChoice;
+        document.body.dataset.presentation = presentation;
+        demoSizeControls.hidden = presentation !== "demo";
+        scenarioControls.hidden = presentation !== "demo";
+        scenarioPinned = false;
+        updateScenarioPopover();
+        presentationButtons.forEach((choice) => {
+          choice.setAttribute("aria-pressed", String(choice === button));
+        });
+      });
+    });
+
+    demoViewport.addEventListener("change", () => {
+      document.body.dataset.demoViewport = demoViewport.value;
+    });
+
+    const paymentTabs = document.querySelector(".payment-tabs");
+    const paymentTabButtons = [...paymentTabs.querySelectorAll(".tab")];
+
+    function updatePaymentTabsOverflow() {
+      const left = paymentTabs.scrollLeft > 1;
+      const right = paymentTabs.scrollLeft + paymentTabs.clientWidth < paymentTabs.scrollWidth - 1;
+      paymentTabs.dataset.overflow = left && right ? "both" : left ? "left" : right ? "right" : "none";
+    }
+
+    paymentTabs.addEventListener("scroll", updatePaymentTabsOverflow, { passive: true });
+    const paymentTabsObserver = new ResizeObserver(updatePaymentTabsOverflow);
+    paymentTabsObserver.observe(paymentTabs);
+    paymentTabButtons.forEach((tab) => paymentTabsObserver.observe(tab));
+    updatePaymentTabsOverflow();
+
+    paymentTabButtons.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        paymentTabButtons.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === tab));
+        });
+        if (tab.dataset.paymentRoute) {
+          window.location.hash = tab.dataset.paymentRoute;
+        }
+        const bounds = paymentTabs.getBoundingClientRect();
+        const tabBounds = tab.getBoundingClientRect();
+        if (tabBounds.left < bounds.left) {
+          paymentTabs.scrollBy({ left: tabBounds.left - bounds.left, behavior: "auto" });
+        } else if (tabBounds.right > bounds.right) {
+          paymentTabs.scrollBy({ left: tabBounds.right - bounds.right, behavior: "auto" });
+        }
+      });
+    });
+
+    const recipientSearchForm = document.querySelector("#recipient-search-form");
+    const searchToggle = document.querySelector("#search-toggle");
+    const recipientSearch = document.querySelector("#recipient-search");
+    const searchFeedback = document.querySelector("#search-feedback");
+    const searchResults = document.querySelector("#search-results");
+    const placeholderCleanups = new WeakMap();
+
+    function initializeSearchPlaceholder(input) {
+      placeholderCleanups.get(input)?.();
+      const messages = [
+        "Want to pay a group of people?",
+        "Want to make a bill easier to pay?",
+        "Want to pay a person?"
+      ];
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      let index = 0;
+      let timer;
+
+      function stop() {
+        clearTimeout(timer);
+        timer = undefined;
+        input.classList.remove("placeholder-fading");
+      }
+
+      function start() {
+        if (timer !== undefined || reducedMotion.matches || document.hidden ||
+            document.activeElement === input || input.value) return;
+        timer = setTimeout(() => {
+          input.classList.add("placeholder-fading");
+          timer = setTimeout(() => {
+            index = (index + 1) % messages.length;
+            input.placeholder = messages[index];
+            input.classList.remove("placeholder-fading");
+            timer = undefined;
+            start();
+          }, 200);
+        }, 3000);
+      }
+
+      input.placeholder = messages[index];
+      input.addEventListener("pointerdown", stop, options);
+      input.addEventListener("focus", stop, options);
+      input.addEventListener("blur", start, options);
+      input.addEventListener("input", () => input.value ? stop() : start(), options);
+      reducedMotion.addEventListener("change", () => {
+        stop();
+        if (reducedMotion.matches) {
+          index = 0;
+          input.placeholder = messages[index];
+        } else {
+          start();
+        }
+      }, options);
+      document.addEventListener("visibilitychange", () => document.hidden ? stop() : start(), options);
+      window.addEventListener("pagehide", stop, options);
+      window.addEventListener("pageshow", start, options);
+
+      const observer = new MutationObserver((records) => {
+        if (records.some((record) => record.removedNodes.length) && !input.isConnected) cleanup();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      function cleanup() {
+        stop();
+        observer.disconnect();
+        controller.abort();
+        placeholderCleanups.delete(input);
+      }
+
+      placeholderCleanups.set(input, cleanup);
+      start();
+    }
+
+    initializeSearchPlaceholder(recipientSearch);
+
+    const recipients = [
+      { name: "Maya Chen", category: "Person", zelleTag: "@mayachen", phone: "2025550101" },
+      { name: "Metro Electric", category: "Company · Utility bill", account: "8000012345" },
+      { name: "City Power", category: "Biller · Electric", account: "8000056789" },
+      { name: "Oak Street Rent", category: "Biller · Housing", account: "8000098765" },
+      { name: "StreamFlix", category: "Company · Subscription", account: "8000043210" }
+    ];
+
+    function updateSearchAvailability() {
+      const query = recipientSearch.value.trim();
+      const searchReady = query.length >= 3;
+
+      searchToggle.setAttribute("aria-disabled", String(!searchReady));
+      searchResults.replaceChildren();
+      searchResults.hidden = true;
+      searchFeedback.textContent = searchReady ? "Press Enter or select search to see matches." : "";
+    }
+
+    function runRecipientSearch() {
+      const query = recipientSearch.value.trim().toLowerCase();
+      if (query.length < 3) {
+        searchFeedback.textContent = "Enter at least 3 characters to search.";
+        return;
+      }
+
+      const digits = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, "") : "";
+      const matches = recipients.filter(({ name, category, zelleTag, account, phone }) =>
+        `${name} ${category} ${zelleTag || ""}`.toLowerCase().includes(query) ||
+        (digits.length >= 3 && [account, phone].some((value) => value?.includes(digits)))
+      );
+      searchResults.replaceChildren();
+
+      if (matches.length === 0) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "entry-feedback";
+        emptyState.setAttribute("role", "listitem");
+        emptyState.textContent = `No people, companies, or billers found for “${recipientSearch.value.trim()}”.`;
+        searchResults.append(emptyState);
+      } else {
+        matches.forEach(({ name, category }) => {
+          const result = document.createElement("div");
+          result.className = "recipient-result";
+          result.setAttribute("role", "listitem");
+
+          const recipientName = document.createElement("strong");
+          recipientName.textContent = name;
+          const recipientCategory = document.createElement("span");
+          recipientCategory.textContent = category;
+
+          result.append(recipientName, recipientCategory);
+          searchResults.append(result);
+        });
+      }
+
+      searchResults.hidden = false;
+      searchFeedback.textContent = matches.length
+        ? `${matches.length} matching ${matches.length === 1 ? "recipient" : "recipients"}`
+        : "";
+    }
+
+    recipientSearch.addEventListener("input", updateSearchAvailability);
+    recipientSearchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runRecipientSearch();
+    });
+
+    const aiToggle = document.querySelector("#ai-toggle");
+    const scanToggle = document.querySelector("#scan-toggle");
+    const aiPanel = document.querySelector("#ai-panel");
+    const scanPanel = document.querySelector("#scan-panel");
+
+    function toggleEntryPanel(panel, toggle, otherPanel, otherToggle, focusTarget) {
+      const shouldOpen = panel.hidden;
+      panel.hidden = !shouldOpen;
+      toggle.setAttribute("aria-expanded", String(shouldOpen));
+      otherPanel.hidden = true;
+      otherToggle.setAttribute("aria-expanded", "false");
+      if (shouldOpen && focusTarget) {
+        document.querySelector(focusTarget).focus();
+      }
+    }
+
+    aiToggle.addEventListener("click", () => {
+      toggleEntryPanel(aiPanel, aiToggle, scanPanel, scanToggle, "#ai-request");
+    });
+
+    scanToggle.addEventListener("click", () => {
+      toggleEntryPanel(scanPanel, scanToggle, aiPanel, aiToggle, "#scan-sample");
+    });
+
+    document.querySelector("#ai-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const request = document.querySelector("#ai-request").value.trim().toLowerCase();
+      const response = document.querySelector("#ai-response");
+
+      if (/electric|utility|power/.test(request)) {
+        response.textContent = "Metro Electric may match your request: $146.40 due May 12. Review the bill before continuing.";
+      } else if (/rent|housing/.test(request)) {
+        response.textContent = "Oak Street Rent may match your request: $1,850.00 scheduled for June 1. Review it before continuing.";
+      } else {
+        response.textContent = "I couldn't match that request in the sample data. Try an electric bill, City Power, or rent.";
+      }
+    });
+
+    document.querySelector("#scan-sample").addEventListener("click", () => {
+      document.querySelector("#scan-response").textContent =
+        "Sample scan complete: Metro Electric · $146.40 due May 12. Review before continuing.";
+    });
+
+    const conceptSteps = [
+      {
+        title: "AI support in Payments 360",
+        description: "Explore how AI could assist with everyday payment tasks. These are future-facing concepts using fictional data, not confirmed product features.",
+        targets: []
+      },
+      {
+        title: "Search assistance",
+        description: "AI could help you find a person, company, or bill and understand how to get started. The existing search remains available.",
+        targets: ["#recipient-search-form"]
+      },
+      {
+        title: "Payment guidance",
+        description: "AI could explain suggested payment details and options. You would choose and review the details before proceeding.",
+        targets: ["#recipient-search-form"]
+      },
+      {
+        title: "Financial insights",
+        description: "AI could explain changes in payment activity and recurring patterns using verified information. Review the existing summary and AI Insights for context.",
+        targets: [".payment-card", "#payments-page .insight[aria-labelledby='insights-title']"]
+      },
+      {
+        title: "Take Action",
+        description: "AI could help explain items that need attention and suggest what to review next. A suggestion is not a confirmed account status.",
+        targets: ["#action-section"]
+      },
+      {
+        title: "Agentic assistance",
+        description: "AI could use a recurring payment pattern to suggest a next step. Review the fictional example before confirming a simulation.",
+        targets: ["#payments-page section[aria-labelledby='pay-again-title']"],
+        sample: true
+      }
+    ];
+    const conceptLaunch = document.querySelector("#concept-launch");
+    const conceptWalkthrough = document.querySelector("#concept-walkthrough");
+    const conceptTitle = document.querySelector("#concept-title");
+    const conceptDescription = document.querySelector("#concept-description");
+    const conceptProgress = document.querySelector("#concept-progress");
+    const conceptPrevious = document.querySelector("#concept-previous");
+    const conceptNext = document.querySelector("#concept-next");
+    const conceptSample = document.querySelector("#concept-sample");
+    const conceptReview = document.querySelector("#concept-review");
+    const conceptReviewDetails = document.querySelector("#concept-review-details");
+    const conceptConfirm = document.querySelector("#concept-confirm");
+    const conceptConfirmation = document.querySelector("#concept-confirmation");
+    let conceptStep = 0;
+    let conceptScrollPosition = { x: 0, y: 0 };
+
+    function clearConceptHighlights() {
+      document.querySelectorAll(".concept-highlight").forEach((element) => {
+        element.classList.remove("concept-highlight");
+      });
+    }
+
+    function renderConceptStep() {
+      const step = conceptSteps[conceptStep];
+      clearConceptHighlights();
+      const targets = step.targets.map((selector) => document.querySelector(selector))
+        .filter((element) => element && element.getClientRects().length);
+      targets.forEach((element) => element.classList.add("concept-highlight"));
+      conceptTitle.textContent = step.title;
+      conceptDescription.textContent = step.description;
+      if (conceptStep === 4 && targets.length === 0) {
+        conceptDescription.textContent += " No Take Action items are currently displayed in this demo.";
+      }
+      conceptProgress.textContent = `Concept walkthrough · ${conceptStep + 1} of ${conceptSteps.length}`;
+      conceptPrevious.disabled = conceptStep === 0;
+      conceptNext.textContent = conceptStep === conceptSteps.length - 1 ? "Finish" : "Next";
+      conceptSample.hidden = !step.sample;
+      conceptReview.hidden = false;
+      conceptReviewDetails.hidden = true;
+      conceptConfirm.hidden = false;
+      conceptConfirmation.hidden = true;
+      conceptConfirmation.textContent = "";
+      conceptWalkthrough.scrollTop = 0;
+      if (targets.length) {
+        targets[0].scrollIntoView({ block: "start", behavior: "auto" });
+      }
+      conceptTitle.focus({ preventScroll: true });
+    }
+
+    function closeConceptWalkthrough(restorePosition = true) {
+      conceptWalkthrough.hidden = true;
+      clearConceptHighlights();
+      if (restorePosition) {
+        conceptLaunch?.focus({ preventScroll: true });
+        window.scrollTo(conceptScrollPosition.x, conceptScrollPosition.y);
+      }
+    }
+
+    conceptLaunch?.addEventListener("click", () => {
+      conceptScrollPosition = { x: window.scrollX, y: window.scrollY };
+      conceptStep = 0;
+      conceptWalkthrough.hidden = false;
+      renderConceptStep();
+    });
+    document.querySelector("#concept-close").addEventListener("click", () => closeConceptWalkthrough());
+    conceptPrevious.addEventListener("click", () => {
+      if (conceptStep > 0) {
+        conceptStep -= 1;
+        renderConceptStep();
+      }
+    });
+    conceptNext.addEventListener("click", () => {
+      if (conceptStep === conceptSteps.length - 1) {
+        closeConceptWalkthrough();
+      } else {
+        conceptStep += 1;
+        renderConceptStep();
+      }
+    });
+    conceptReview.addEventListener("click", () => {
+      conceptReview.hidden = true;
+      conceptReviewDetails.hidden = false;
+      conceptConfirm.focus();
+    });
+    conceptConfirm.addEventListener("click", () => {
+      conceptConfirm.hidden = true;
+      conceptConfirmation.textContent = "Simulation confirmed. No payment was sent or scheduled.";
+      conceptConfirmation.hidden = false;
+      conceptConfirmation.focus();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !conceptWalkthrough.hidden) {
+        closeConceptWalkthrough();
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      if (!conceptWalkthrough.hidden) {
+        closeConceptWalkthrough(false);
+      }
+    });
+  </script>
+</body>
+</html>
